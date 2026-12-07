@@ -84,7 +84,7 @@ It holds one puddle: one extension with one bounded purpose.
 Trace the source AMI chain back to its base image. Built by puddleworks-factory from the app spec `ami-lineage`;
 the specification below was agreed before it was handed over.
 
-Spec: [where it was agreed](http://127.0.0.1:3002/requests/12be18ef-2562-4d61-afeb-0c30ed7be411), version 2, hash `a8ddfa8a198fb36f3908b8516196e87ac019f98a0c1c3564b6631249e04dac60`.
+Spec: [where it was agreed](http://127.0.0.1:3002/requests/12be18ef-2562-4d61-afeb-0c30ed7be411), version 3, hash `4c2a39085776cbf633b2a2902a18c1d46d6c790ebe2cec1492290f681d701389`.
 
 ## Bounded purpose
 
@@ -104,7 +104,7 @@ For one AMI in one region, list its parent images back to the base image, child 
 
 ## Output
 
-The chain, child first: for each image its ID, name, owner account, region, creation date and state; then where the chain stops and why: no parent recorded (the base image), deregistered, not readable with these credentials (another account), or a loop at a repeated image. When the starting AMI cannot be found: "That AMI was not found or is not visible to these credentials."
+The chain, child first: for each image its ID, name, owner account, region, creation date and state; then where the chain stops and why: no parent recorded (the base image), deregistered, access denied, a loop at a repeated image, or, when AWS cannot tell which, not visible to these credentials (deregistered, or in another account they cannot read). When the starting AMI cannot be found: "That AMI was not found or is not visible to these credentials."
 
 ## Out of scope
 

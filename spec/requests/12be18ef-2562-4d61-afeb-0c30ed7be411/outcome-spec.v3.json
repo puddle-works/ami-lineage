@@ -8,7 +8,7 @@
     "url": "http://127.0.0.1:3002/requests/12be18ef-2562-4d61-afeb-0c30ed7be411"
   },
   "specification": {
-    "version": 2,
+    "version": 3,
     "problemStatement": "Given an AMI ID, I trace where it came from by hand: I look it up in the EC2 console or with aws ec2 describe-images, read SourceImageId or the build tags to find its parent, switch region or account when needed, and repeat until I reach the vendor base image. It takes about 10 minutes and I do it daily.",
     "desiredOutcome": "A swamp behavior, @puddleworks/ami-lineage, that for one AMI returns the ordered chain of parent images back to the base image, each with its ID, name, owner account, region, creation date and state, and says where and why the chain stops. A recipe answers \"trace ami ami-0123456789abcdef0 in eu-west-2\" without calling a model.",
     "scope": {
@@ -17,7 +17,7 @@
         "Following SourceImageId for copied AMIs, and a parent AMI ID recorded in build tags (tag keys given as an input, defaulting to source_ami) for AMIs baked from an instance",
         "Parents in other regions or other accounts, looked up with read-only describe calls",
         "Each image's ID, name, owner account, region, creation date and state, child first",
-        "Where the chain stops and why: no parent recorded, deregistered, access denied for another account, or a loop"
+        "Where the chain stops and why: no parent recorded, deregistered, access denied, a loop, or not visible to these credentials when AWS cannot tell deregistered from another account"
       ],
       "out": [
         "Building, copying, tagging or deregistering any AMI",
@@ -51,7 +51,7 @@
       },
       {
         "id": "AC4",
-        "text": "When a parent is deregistered, in an account the credentials cannot read, or not recorded, the chain stops there and the answer says which of those it was"
+        "text": "When a parent cannot be followed, the chain stops there and the answer says why: deregistered when AWS still shows the image as deregistered; access denied when AWS refuses the call; no parent recorded; or, when AWS cannot tell which, not visible to these credentials (deregistered, or in another account they cannot read)"
       },
       {
         "id": "AC5",
@@ -96,15 +96,15 @@
       "kind": "read",
       "changes": []
     },
-    "changeSummary": "The outcome no longer names @swamp/aws/ec2, which has no AMI model to build on; the app calls ec2:DescribeImages itself with the same vault-held credential settings."
+    "changeSummary": "DescribeImages answers InvalidAMIID.NotFound both for a deregistered image and for another account's unshared one, so AC4 now says what the answer gives when AWS cannot tell which."
   },
   "agreement": {
     "agreedBy": {
       "name": "Mark Ellens",
       "email": ""
     },
-    "agreedAt": "2026-12-07T12:50:55.092Z",
-    "specHash": "a8ddfa8a198fb36f3908b8516196e87ac019f98a0c1c3564b6631249e04dac60"
+    "agreedAt": "2026-12-07T13:59:56.492Z",
+    "specHash": "4c2a39085776cbf633b2a2902a18c1d46d6c790ebe2cec1492290f681d701389"
   },
   "participants": [
     {
@@ -114,5 +114,5 @@
     }
   ],
   "openQuestions": [],
-  "exportedAt": "2026-12-07T12:51:02.609Z"
+  "exportedAt": "2026-12-07T13:59:57.464Z"
 }

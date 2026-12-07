@@ -3,7 +3,7 @@
  *
  * For one AMI in one region, list its parent images back to the base image, child first, and say where and why the chain stops.
  *
- * Output: The chain, child first: for each image its ID, name, owner account, region, creation date and state; then where the chain stops and why: no parent recorded (the base image), deregistered, not readable with these credentials (another account), or a loop at a repeated image. When the starting AMI cannot be found: "That AMI was not found or is not visible to these credentials."
+ * Output: The chain, child first: for each image its ID, name, owner account, region, creation date and state; then where the chain stops and why: no parent recorded (the base image), deregistered, access denied, a loop at a repeated image, or, when AWS cannot tell which, not visible to these credentials (deregistered, or in another account they cannot read). When the starting AMI cannot be found: "That AMI was not found or is not visible to these credentials."
  *
  * Out of scope:
  * - Building, copying, tagging or deregistering any AMI
@@ -53,7 +53,7 @@ export const RunArgsSchema = z.object({
 export type RunArgs = z.infer<typeof RunArgsSchema>;
 
 /**
- * One run's result. The chain, child first: for each image its ID, name, owner account, region, creation date and state; then where the chain stops and why: no parent recorded (the base image), deregistered, not readable with these credentials (another account), or a loop at a repeated image. When the starting AMI cannot be found: "That AMI was not found or is not visible to these credentials."
+ * One run's result. The chain, child first: for each image its ID, name, owner account, region, creation date and state; then where the chain stops and why: no parent recorded (the base image), deregistered, access denied, a loop at a repeated image, or, when AWS cannot tell which, not visible to these credentials (deregistered, or in another account they cannot read). When the starting AMI cannot be found: "That AMI was not found or is not visible to these credentials."
  */
 export const ResultSchema = z.object({
   args: RunArgsSchema,
@@ -92,7 +92,7 @@ export const model = {
   resources: {
     result: {
       description:
-        'The chain, child first: for each image its ID, name, owner account, region, creation date and state; then where the chain stops and why: no parent recorded (the base image), deregistered, not readable with these credentials (another account), or a loop at a repeated image. When the starting AMI cannot be found: "That AMI was not found or is not visible to these credentials."',
+        'The chain, child first: for each image its ID, name, owner account, region, creation date and state; then where the chain stops and why: no parent recorded (the base image), deregistered, access denied, a loop at a repeated image, or, when AWS cannot tell which, not visible to these credentials (deregistered, or in another account they cannot read). When the starting AMI cannot be found: "That AMI was not found or is not visible to these credentials."',
       schema: ResultSchema,
       lifetime: "infinite" as const,
       garbageCollection: 20,

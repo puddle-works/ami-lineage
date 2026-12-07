@@ -1,4 +1,4 @@
-id: f0870666-559b-43ed-a903-af1f5d96c8e8
+id: 9112c0bb-374f-4356-a852-86dc7bfe70b7
 name: "@puddleworks/ami-lineage"
 description: "For one AMI in one region, list its parent images back to the base image, child first, and say where and why the chain stops."
 version: 1
@@ -31,7 +31,7 @@ jobs:
     weight: 0
     steps:
       - name: run
-        description: "The chain, child first: for each image its ID, name, owner account, region, creation date and state; then where the chain stops and why: no parent recorded (the base image), deregistered, not readable with these credentials (another account), or a loop at a repeated image. When the starting AMI cannot be found: \"That AMI was not found or is not visible to these credentials.\""
+        description: "The chain, child first: for each image its ID, name, owner account, region, creation date and state; then where the chain stops and why: no parent recorded (the base image), deregistered, access denied, a loop at a repeated image, or, when AWS cannot tell which, not visible to these credentials (deregistered, or in another account they cannot read). When the starting AMI cannot be found: \"That AMI was not found or is not visible to these credentials.\""
         dependsOn: []
         weight: 0
         allowFailure: false
