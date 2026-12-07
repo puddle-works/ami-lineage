@@ -1,0 +1,82 @@
+{
+  "extension": "@puddleworks/ami-lineage",
+  "version": "2026.12.07.1",
+  "reviewedAt": "2026-12-07T18:11:29Z",
+  "dimensions": [
+    {
+      "id": "credentials-secrets",
+      "verdict": "pass",
+      "note": "The change adds logging, so rechecked: the two info logs carry only ami, region, an image count and the stop reason; no setting reaches the logger. CR2 test asserts no CREDS value appears in any log message or prop. Settings, sensitive marks and static-credential client unchanged from round 1."
+    },
+    {
+      "id": "logging-quality",
+      "verdict": "pass",
+      "note": "CR2 resolved: info on entry ('Tracing {ami} in {region}') and completion ('Answered with {images} image(s); the chain stops: {stop}'), structured placeholders, no settings; tested. Low R2-2: the entry log runs before input checks and logs ami/region uncut, unlike the 40-character cut in run's errors."
+    },
+    {
+      "id": "error-handling",
+      "verdict": "pass",
+      "note": "The walk is now in try/finally with no catch: the finally only destroys clients, so every return and throw from round 1 is unchanged (all error tests pass). Still throws before writeResource; input checks still before any client or call."
+    },
+    {
+      "id": "testing-completeness",
+      "verdict": "pass",
+      "note": "make test at e30a58a: 49 passed, 0 failed (48 in ami_lineage_test.ts, 1 in workflows_test.ts); deno check and deno lint pass. The six looped tests became six fixed-name tests that still loop over every case (no case dropped). New CR1 and CR2 tests. Generated tests unchanged. Committed acceptance map names 15 tests that no longer exist (R2-1, low); the updated map in this review names only existing tests."
+    },
+    {
+      "id": "idempotency-resilience",
+      "verdict": "pass",
+      "note": "Carried from round 1: read-only, DescribeImages only; one writeResource after the walk; a failed run writes nothing."
+    },
+    {
+      "id": "api-contracts",
+      "verdict": "pass",
+      "note": "Carried from round 1: DescribeImages with one ImageId, deprecated and disabled included; no pagination needed; SDK retry maxAttempts 2; pinned @aws-sdk/client-ec2@3.1185.0."
+    },
+    {
+      "id": "resource-management",
+      "verdict": "pass",
+      "note": "CR1 resolved: every EC2Client in clients is destroy()ed in a finally, on return and throw; tested on a two-region success, a mid-chain throw and a not-found start. No temp files or cloud resources."
+    },
+    {
+      "id": "published-surface-hygiene",
+      "verdict": "pass",
+      "note": "CR5 resolved: AC1 fixture owner is 111122223333 (AWS docs placeholder). CR3 resolved: module doc no longer says the run is a stub. No real IDs, hosts or keys in the diff."
+    },
+    {
+      "id": "schema-strictness",
+      "verdict": "pass",
+      "note": "Carried from round 1; the change only moved the result doc comment onto ResultSchema. Mechanical schema-write check unchanged: execute still writes {args, items, ranAt}."
+    },
+    {
+      "id": "lifetime-gc",
+      "verdict": "pass",
+      "note": "Carried from round 1: result has lifetime infinite and garbageCollection 20."
+    },
+    {
+      "id": "crud-completeness",
+      "verdict": "na",
+      "note": "Carried from round 1: one read-only run method, not a lifecycle model."
+    },
+    {
+      "id": "preflight-checks",
+      "verdict": "na",
+      "note": "Carried from round 1: no mutating method; run checks ami and region formats before any AWS call."
+    },
+    {
+      "id": "instance-names",
+      "verdict": "pass",
+      "note": "Carried from round 1: one method writes result/result once per run."
+    },
+    {
+      "id": "data-access",
+      "verdict": "na",
+      "note": "Carried from round 1: run reads no stored state; contracts.ts empty, contracts-check 2 workflows OK."
+    },
+    {
+      "id": "version-upgrades",
+      "verdict": "na",
+      "note": "Carried from round 1: 2026.12.07.1 is the first version."
+    }
+  ]
+}
