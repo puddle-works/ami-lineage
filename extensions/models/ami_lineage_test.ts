@@ -144,9 +144,10 @@ type Entry = ImageRecord | { error: string } | "empty";
 function fakeEc2(entries: Record<string, Entry>) {
   const calls: Array<{ op: string; region: string; imageId: string }> = [];
   const clients: string[] = [];
+  const destroyed: string[] = [];
   const clientStub = stub(aws, "client", (region: string) => {
     clients.push(region);
-    return { region } as unknown as EC2Client;
+    return { region, destroy: () => destroyed.push(region) } as unknown as EC2Client;
   });
   const describeStub = stub(
     aws,
@@ -164,6 +165,7 @@ function fakeEc2(entries: Record<string, Entry>) {
   return {
     calls,
     clients,
+    destroyed,
     [Symbol.dispose]() {
       clientStub.restore();
       describeStub.restore();
@@ -208,7 +210,7 @@ Deno.test("AC1: the chain from an AMI back to its base image, child first, with 
   using _ec2 = fakeEc2({
     [`eu-west-2/${A}`]: image(A, { SourceImageId: B, SourceImageRegion: "eu-west-2" }),
     [`eu-west-2/${B}`]: image(B, { Tags: [{ Key: "source_ami", Value: C }] }),
-    [`eu-west-2/${C}`]: image(C, { OwnerId: "137112412989", Name: "al2023-ami-2023" }),
+    [`eu-west-2/${C}`]: image(C, { OwnerId: "111122223333", Name: "al2023-ami-2023" }),
   });
   const items = await run(args(A, "eu-west-2"), CREDS);
   const chain = images(items);
@@ -299,31 +301,31 @@ Deno.test("AC4: a parent AWS shows as deregistered is listed, and the chain stop
   assertMatch(s.text, /deregistered/);
 });
 
-for (const code of ["AuthFailure", "UnauthorizedOperation", "AccessDenied", "AccessDeniedException", "OptInRequired"]) {
-  Deno.test(`AC4: a parent whose lookup is refused (${code}) stops as access denied`, async () => {
-    using _ec2 = fakeEc2({
-      [`eu-west-2/${A}`]: image(A, { SourceImageId: B, SourceImageRegion: "af-south-1" }),
-      [`af-south-1/${B}`]: { error: code },
-    });
-    const items = await run(args(A, "eu-west-2"), CREDS);
-    const s = stop(items);
-    assertEquals([s.reason, s.at, s.region], ["access-denied", B, "af-south-1"]);
-    assertMatch(s.text, /access denied/);
-    assertMatch(s.text, new RegExp(code));
-  });
-}
+Deno.test("AC4: a parent whose lookup is refused (AuthFailure, UnauthorizedOperation, AccessDenied, AccessDeniedException, OptInRequired) stops as access denied", async () => {
+  for (const code of ["AuthFailure", "UnauthorizedOperation", "AccessDenied", "AccessDeniedException", "OptInRequired"]) {
+      using _ec2 = fakeEc2({
+        [`eu-west-2/${A}`]: image(A, { SourceImageId: B, SourceImageRegion: "af-south-1" }),
+        [`af-south-1/${B}`]: { error: code },
+      });
+      const items = await run(args(A, "eu-west-2"), CREDS);
+      const s = stop(items);
+      assertEquals([s.reason, s.at, s.region], ["access-denied", B, "af-south-1"]);
+      assertMatch(s.text, /access denied/);
+      assertMatch(s.text, new RegExp(code));
+  }
+});
 
-for (const answer of [{ error: "InvalidAMIID.NotFound" }, { error: "InvalidAMIID.Unavailable" }, "empty"] as const) {
-  Deno.test(`AC4: a parent AWS can't show (${typeof answer === "string" ? answer : answer.error}) stops as not visible`, async () => {
-    using _ec2 = fakeEc2({
-      [`eu-west-2/${A}`]: image(A, { SourceImageId: B, SourceImageRegion: "us-east-1" }),
-      [`us-east-1/${B}`]: answer,
-    });
-    const s = stop(await run(args(A, "eu-west-2"), CREDS));
-    assertEquals([s.reason, s.at, s.region], ["not-visible", B, "us-east-1"]);
-    assertMatch(s.text, /not visible to these credentials \(deregistered, or in another account they cannot read\)/);
-  });
-}
+Deno.test("AC4: a parent AWS can't show (InvalidAMIID.NotFound, InvalidAMIID.Unavailable or an empty answer) stops as not visible", async () => {
+  for (const answer of [{ error: "InvalidAMIID.NotFound" }, { error: "InvalidAMIID.Unavailable" }, "empty"] as const) {
+      using _ec2 = fakeEc2({
+        [`eu-west-2/${A}`]: image(A, { SourceImageId: B, SourceImageRegion: "us-east-1" }),
+        [`us-east-1/${B}`]: answer,
+      });
+      const s = stop(await run(args(A, "eu-west-2"), CREDS));
+      assertEquals([s.reason, s.at, s.region], ["not-visible", B, "us-east-1"]);
+      assertMatch(s.text, /not visible to these credentials \(deregistered, or in another account they cannot read\)/);
+  }
+});
 
 Deno.test("AC4: an image with no SourceImageId and no parent tag stops as no parent recorded", async () => {
   using _ec2 = fakeEc2({ [`eu-west-2/${A}`]: image(A, { Tags: [{ Key: "Name", Value: "x" }] }) });
@@ -340,12 +342,12 @@ Deno.test("F5: a starting AMI that AWS shows as deregistered is listed, then the
   assertEquals(ec2.calls.length, 1);
 });
 
-for (const answer of [{ error: "InvalidAMIID.NotFound" }, { error: "InvalidAMIID.Unavailable" }, "empty"] as const) {
-  Deno.test(`AC5: a starting AMI AWS can't show (${typeof answer === "string" ? answer : answer.error}) gives no items`, async () => {
-    using _ec2 = fakeEc2({ [`eu-west-2/${A}`]: answer });
-    assertEquals(await run(args(A, "eu-west-2"), CREDS), []);
-  });
-}
+Deno.test("AC5: a starting AMI AWS can't show (InvalidAMIID.NotFound, InvalidAMIID.Unavailable or an empty answer) gives no items", async () => {
+  for (const answer of [{ error: "InvalidAMIID.NotFound" }, { error: "InvalidAMIID.Unavailable" }, "empty"] as const) {
+      using _ec2 = fakeEc2({ [`eu-west-2/${A}`]: answer });
+      assertEquals(await run(args(A, "eu-west-2"), CREDS), []);
+  }
+});
 
 Deno.test("AC5: the recipe answers no items with exactly the agreed text", async () => {
   const wf = parseYaml(
@@ -438,40 +440,40 @@ Deno.test("AC7/F6: no credential value is in the result, and errors carry only t
   }
 });
 
-for (const code of ["AuthFailure", "UnauthorizedOperation", "ExpiredToken", "InvalidClientTokenId"]) {
-  Deno.test(`errors: an auth error (${code}) on the starting AMI throws, not "not found"`, async () => {
-    using _ec2 = fakeEc2({ [`eu-west-2/${A}`]: { error: code } });
-    const err = await assertRejects(() => run(args(A, "eu-west-2"), CREDS), Error);
-    assertEquals(err.message, `These credentials can't describe images in eu-west-2: ${code}`);
-  });
-}
+Deno.test("errors: an auth error on the starting AMI (AuthFailure, UnauthorizedOperation, ExpiredToken, InvalidClientTokenId) throws, not \"not found\"", async () => {
+  for (const code of ["AuthFailure", "UnauthorizedOperation", "ExpiredToken", "InvalidClientTokenId"]) {
+      using _ec2 = fakeEc2({ [`eu-west-2/${A}`]: { error: code } });
+      const err = await assertRejects(() => run(args(A, "eu-west-2"), CREDS), Error);
+      assertEquals(err.message, `These credentials can't describe images in eu-west-2: ${code}`);
+  }
+});
 
-for (const code of ["ExpiredToken", "RequestExpired", "InvalidClientTokenId", "SignatureDoesNotMatch"]) {
-  Deno.test(`errors: a credential error (${code}) mid-chain throws`, async () => {
-    using _ec2 = fakeEc2({
-      [`eu-west-2/${A}`]: image(A, { SourceImageId: B }),
-      [`eu-west-2/${B}`]: { error: code },
-    });
-    const err = await assertRejects(() => run(args(A, "eu-west-2"), CREDS), Error);
-    assertEquals(err.message, `These credentials can't describe images in eu-west-2: ${code}`);
-  });
-}
+Deno.test("errors: a credential error mid-chain (ExpiredToken, RequestExpired, InvalidClientTokenId, SignatureDoesNotMatch) throws", async () => {
+  for (const code of ["ExpiredToken", "RequestExpired", "InvalidClientTokenId", "SignatureDoesNotMatch"]) {
+      using _ec2 = fakeEc2({
+        [`eu-west-2/${A}`]: image(A, { SourceImageId: B }),
+        [`eu-west-2/${B}`]: { error: code },
+      });
+      const err = await assertRejects(() => run(args(A, "eu-west-2"), CREDS), Error);
+      assertEquals(err.message, `These credentials can't describe images in eu-west-2: ${code}`);
+  }
+});
 
 Deno.test("errors: a network error throws as a network error, with no cause", async () => {
-  using _c = stub(aws, "client", () => ({}) as unknown as EC2Client);
+  using _c = stub(aws, "client", () => ({ destroy: () => {} }) as unknown as EC2Client);
   using _d = stub(aws, "describeImage", () => Promise.reject(new TypeError("fetch failed: secret-ish detail")));
   const err = await assertRejects(() => run(args(A, "eu-west-2"), CREDS), Error);
   assertEquals(err.message, "DescribeImages failed in eu-west-2: network error");
   assertEquals(err.cause, undefined);
 });
 
-for (const [ami, region] of [["ami-123", "eu-west-2"], ["AMI-0123456789ABCDEF0", "eu-west-2"], [A, "europe"], [A, "eu-west-2; rm"]]) {
-  Deno.test(`errors: malformed inputs are refused (${ami} in ${region})`, async () => {
-    using ec2 = fakeEc2({});
-    await assertRejects(() => run(args(ami, region), CREDS), Error);
-    assertEquals(ec2.calls.length, 0);
-  });
-}
+Deno.test("errors: malformed inputs are refused before any AWS call", async () => {
+  for (const [ami, region] of [["ami-123", "eu-west-2"], ["AMI-0123456789ABCDEF0", "eu-west-2"], [A, "europe"], [A, "eu-west-2; rm"]]) {
+      using ec2 = fakeEc2({});
+      await assertRejects(() => run(args(ami, region), CREDS), Error);
+      assertEquals(ec2.calls.length, 0);
+  }
+});
 
 Deno.test("sessionToken is optional: long-lived and emulator keys have none", () => {
   const { sessionToken: _t, ...rest } = CREDS;
@@ -603,7 +605,7 @@ Deno.test("F1: the SDK's real deregistered state stops the chain", async () => {
   }
 });
 
-Deno.test("awsErrorCode reads the SDK's name, then Code or code", () => {
+Deno.test("awsErrorCode reads Code, then code, then the SDK's name", () => {
   assertEquals(awsErrorCode(sdkError("InvalidAMIID.NotFound")), "InvalidAMIID.NotFound");
   assertEquals(awsErrorCode({ Code: "AuthFailure" }), "AuthFailure");
   assertEquals(awsErrorCode({ code: "OptInRequired" }), "OptInRequired");
@@ -651,4 +653,61 @@ Deno.test("F3: each request gives up after 3 s to connect and 3 s to answer", as
   };
   const cfg = await handler.configProvider;
   assertEquals([cfg.connectionTimeout, cfg.requestTimeout], [3000, 3000]);
+});
+
+// Review round 1: CR1 (clients are closed) and CR2 (the method logs).
+
+Deno.test("CR1: every client run makes is destroyed, when it returns and when it throws", async () => {
+  {
+    using ec2 = fakeEc2({
+      [`eu-west-2/${A}`]: image(A, { SourceImageId: B, SourceImageRegion: "us-east-1" }),
+      [`us-east-1/${B}`]: image(B),
+    });
+    await run(args(A, "eu-west-2"), CREDS);
+    assertEquals(ec2.destroyed.sort(), ["eu-west-2", "us-east-1"]);
+  }
+  {
+    using ec2 = fakeEc2({
+      [`eu-west-2/${A}`]: image(A, { SourceImageId: B, SourceImageRegion: "us-east-1" }),
+      [`us-east-1/${B}`]: { error: "Throttling" },
+    });
+    await assertRejects(() => run(args(A, "eu-west-2"), CREDS));
+    assertEquals(ec2.destroyed.sort(), ["eu-west-2", "us-east-1"]);
+  }
+  {
+    using ec2 = fakeEc2({ [`eu-west-2/${A}`]: { error: "InvalidAMIID.NotFound" } });
+    assertEquals(await run(args(A, "eu-west-2"), CREDS), []);
+    assertEquals(ec2.destroyed, ["eu-west-2"]);
+  }
+});
+
+Deno.test("CR2: the method logs what it was asked and how the chain ended, never a setting", async () => {
+  const logs: Array<[string, Record<string, unknown>]> = [];
+  const context = {
+    globalArgs: CREDS,
+    writeResource: (_spec: string, name: string) => Promise.resolve({ name }),
+    logger: { info: (msg: string, props: Record<string, unknown>) => logs.push([msg, props]) },
+  };
+  {
+    using _ec2 = fakeEc2({
+      [`eu-west-2/${A}`]: image(A, { SourceImageId: B, SourceImageRegion: "us-east-1" }),
+      [`us-east-1/${B}`]: image(B),
+    });
+    await model.methods.run.execute(args(A, "eu-west-2"), context);
+  }
+  {
+    using _ec2 = fakeEc2({ [`eu-west-2/${C}`]: "empty" });
+    await model.methods.run.execute(args(C, "eu-west-2"), context);
+  }
+  assertEquals(logs.map(([, props]) => props), [
+    { ami: A, region: "eu-west-2" },
+    { images: 2, stop: "no-parent" },
+    { ami: C, region: "eu-west-2" },
+    { images: 0, stop: "not found" },
+  ]);
+  for (const [msg, props] of logs) {
+    for (const key of Object.keys(props)) assert(msg.includes(`{${key}}`), `"${msg}" has no {${key}}`);
+  }
+  const all = JSON.stringify(logs);
+  for (const v of Object.values(CREDS)) assert(!all.includes(String(v)), "a setting value was logged");
 });
