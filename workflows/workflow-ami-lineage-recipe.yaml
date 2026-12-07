@@ -1,0 +1,33 @@
+id: f60b59ec-e1b6-43c5-b7cf-23e1feb0bb3d
+name: "@puddleworks/ami-lineage-recipe"
+description: "Trace an AMI's parent chain back to its base image without calling a model."
+version: 1
+tags:
+  maxReruns: "3"
+  maxWallClock: "3m"
+  puddlerouterRecipe: '{"id":"ami-lineage","extension":"@puddleworks/ami-lineage","pattern":"^trace ami (ami-[0-9a-f]{8}(?:[0-9a-f]{9})?) in ([a-z]{2}(?:-[a-z]+)+-[0-9]+)(?: ?[?.!]+)?$","dataName":"result","inputs":{"ami":{"capture":1,"as":"word"},"region":{"capture":2,"as":"word"}},"each":{"path":"items","line":"{text}"},"template":"{lines}","empty":"That AMI was not found or is not visible to these credentials.","source":{"url":"http://127.0.0.1:3002/requests/12be18ef-2562-4d61-afeb-0c30ed7be411","version":3}}'
+
+inputs:
+  type: object
+  properties:
+    ami:
+      type: string
+      description: "The AMI ID to start from, such as ami-0123456789abcdef0"
+    region:
+      type: string
+      description: "The AWS region the starting AMI is in, such as eu-west-2"
+  required:
+    - ami
+    - region
+
+jobs:
+  - name: main
+    steps:
+      - name: run
+        task:
+          type: model_method
+          modelIdOrName: ami-lineage-model
+          methodName: run
+          inputs:
+            ami: ${{ inputs.ami }}
+            region: ${{ inputs.region }}

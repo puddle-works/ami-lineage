@@ -26,14 +26,20 @@ Spec: [where it was agreed](http://127.0.0.1:3002/requests/12be18ef-2562-4d61-af
   `workflows/workflow-ami-lineage.yaml`
 - Delivery method: `packaged_script`
 
-Create the model instance the workflow runs (store each secret in a vault first):
+Create the model instance the workflow runs. Store the AWS keys in a swamp
+vault first. They need only `ec2:DescribeImages`. Prefer temporary
+credentials; for them, add the session token line:
 
 ```bash
 swamp model create @puddleworks/ami-lineage ami-lineage-model \
   --global-arg 'accessKeyId=${{ vault.get("<vault>", "accessKeyId") }}' \
-  --global-arg 'secretAccessKey=${{ vault.get("<vault>", "secretAccessKey") }}' \
-  --global-arg 'sessionToken=${{ vault.get("<vault>", "sessionToken") }}'
+  --global-arg 'secretAccessKey=${{ vault.get("<vault>", "secretAccessKey") }}'
+# temporary credentials only:
+#   --global-arg 'sessionToken=${{ vault.get("<vault>", "sessionToken") }}'
 ```
+
+Long-lived keys and AWS Emulator's keys have no session token, so leave that
+line out for them: `sessionToken` is optional.
 
 Run it:
 
@@ -41,13 +47,33 @@ Run it:
 swamp workflow run @puddleworks/ami-lineage --input ami=<ami> --input region=<region>
 ```
 
+Or ask the router: "trace ami ami-0123456789abcdef0 in eu-west-2". The recipe
+`@puddleworks/ami-lineage-recipe` answers it without calling a model, one line
+per image and a last line saying where and why the chain stops.
+
+How the parent is found, in order: the image's `SourceImageId` (copied AMIs),
+looked for in `SourceImageRegion`; else the first key in `parentTagKeys`
+whose tag value is an AMI ID, looked for in the same region (tags carry no
+region). The chain stops at the base image (no parent recorded), at a
+deregistered image, at a parent AWS refuses to describe (access denied,
+including a region the account hasn't opted in to), at a parent AWS can't
+show (not visible: deregistered, or in another account the credentials
+cannot read; AWS answers the same for both), or at a loop.
+
+Only `DescribeImages` is called, two attempts at most with 3 s timeouts and
+one client per region. A chain with many hops across regions can take longer
+than a recipe's 10 s budget; run the workflow for those.
+
 Test it:
 
 ```bash
 DENO=$(swamp doctor extensions --json | jq -r '.denoPath')
 $DENO check extensions/models/ami_lineage.ts
-$DENO test extensions/models/ami_lineage_test.ts
+$DENO test --allow-read --allow-env --allow-sys extensions/models/
 ```
+
+The tests make no AWS calls: a fake EC2, and real SDK clients answering
+canned EC2 responses.
 
 CI (`.github/workflows/ci.yml`) runs the tests and a publish dry run. The
 dry run needs two repository secrets, `SWAMP_API_KEY` and

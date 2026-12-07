@@ -143,10 +143,8 @@ These phrases were agreed for this app:
 - "trace ami ami-0123456789abcdef0 in eu-west-2": The chain from ami-0123456789abcdef0 back to its base image, each with ID, name, owner account, region, creation date and state, and why the chain stops.
 - "trace ami ami-0fedcba9876543210 in us-east-1": The same chain for ami-0fedcba9876543210 starting in us-east-1, following parents into other regions or accounts where they can be read.
 
-No recipe was drafted, so they don't reach it yet. The recipe's piece "ami" is a word, and the example phrases can't show which word it is, so the pattern has to be written by hand.
-
-If the app can answer them with one method after all, write
-`workflows/workflow-ami-lineage-recipe.yaml` by hand, list it in `manifest.yaml` and
-label the manifest `puddlerouter-recipe`. Readiness then checks it.
+The draft couldn't place the `ami` word, so the recipe was written by hand:
+`workflows/workflow-ami-lineage-recipe.yaml` (recipe `ami-lineage`), listed in
+`manifest.yaml` with the `puddlerouter-recipe` and `effects-read` labels.
 
 <!-- END puddleworks-factory app section -->

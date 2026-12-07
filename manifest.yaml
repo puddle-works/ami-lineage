@@ -13,3 +13,7 @@ models:
   - ami_lineage.ts
 workflows:
   - workflow-ami-lineage.yaml
+  - workflow-ami-lineage-recipe.yaml
+labels:
+  - puddlerouter-recipe
+  - effects-read
