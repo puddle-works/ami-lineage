@@ -1,0 +1,45 @@
+id: f0870666-559b-43ed-a903-af1f5d96c8e8
+name: "@puddleworks/ami-lineage"
+description: "For one AMI in one region, list its parent images back to the base image, child first, and say where and why the chain stops."
+version: 1
+tags:
+  puddle: "true"
+  maxReruns: "5"
+  maxWallClock: "30m"
+
+inputs:
+  type: object
+  properties:
+    ami:
+      type: string
+      description: "The AMI ID to start from, such as ami-0123456789abcdef0"
+    region:
+      type: string
+      description: "The AWS region the starting AMI is in, such as eu-west-2"
+    parentTagKeys:
+      type: string
+      description: "Comma-separated tag keys whose value names a parent AMI ID, for AMIs baked from an instance"
+      default: "source_ami"
+  required:
+    - ami
+    - region
+
+jobs:
+  - name: main
+    description: "Run ami-lineage once with the user's inputs."
+    dependsOn: []
+    weight: 0
+    steps:
+      - name: run
+        description: "The chain, child first: for each image its ID, name, owner account, region, creation date and state; then where the chain stops and why: no parent recorded (the base image), deregistered, not readable with these credentials (another account), or a loop at a repeated image. When the starting AMI cannot be found: \"That AMI was not found or is not visible to these credentials.\""
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+        task:
+          type: model_method
+          modelIdOrName: ami-lineage-model
+          methodName: run
+          inputs:
+            ami: ${{ inputs.ami }}
+            region: ${{ inputs.region }}
+            parentTagKeys: ${{ inputs.parentTagKeys }}

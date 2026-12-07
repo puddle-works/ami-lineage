@@ -77,3 +77,76 @@ It holds one puddle: one extension with one bounded purpose.
 
 [adr]: https://github.com/puddle-works/puddleworks-apps/blob/main/docs/adr/ADR-004-one-repo-per-puddle.md
 [ui]: https://github.com/puddle-works/puddleworks-capture/blob/main/docs/adr/ADR-006-preact-on-the-server.md
+
+<!-- BEGIN puddleworks-factory app section -->
+# ami-lineage
+
+Trace the source AMI chain back to its base image. Built by puddleworks-factory from the app spec `ami-lineage`;
+the specification below was agreed before it was handed over.
+
+Spec: [where it was agreed](http://127.0.0.1:3002/requests/12be18ef-2562-4d61-afeb-0c30ed7be411), version 2, hash `a8ddfa8a198fb36f3908b8516196e87ac019f98a0c1c3564b6631249e04dac60`.
+
+## Bounded purpose
+
+For one AMI in one region, list its parent images back to the base image, child first, and say where and why the chain stops.
+
+## Inputs (the run form)
+
+- `ami` (string, required) — The AMI ID to start from, such as ami-0123456789abcdef0
+- `region` (string, required) — The AWS region the starting AMI is in, such as eu-west-2
+- `parentTagKeys` (string, `"source_ami"`) — Comma-separated tag keys whose value names a parent AMI ID, for AMIs baked from an instance
+
+## Settings (set once per model instance)
+
+- `accessKeyId` (secret — vault only) — AWS access key ID with read-only EC2 describe permissions, read with vault.get(...)
+- `secretAccessKey` (secret — vault only) — AWS secret access key for that key ID, read with vault.get(...)
+- `sessionToken` (secret — vault only) — AWS session token, for temporary credentials, read with vault.get(...)
+
+## Output
+
+The chain, child first: for each image its ID, name, owner account, region, creation date and state; then where the chain stops and why: no parent recorded (the base image), deregistered, not readable with these credentials (another account), or a loop at a repeated image. When the starting AMI cannot be found: "That AMI was not found or is not visible to these credentials."
+
+## Out of scope
+
+- Building, copying, tagging or deregistering any AMI
+- Writing parent tags into images that lack them
+- Finding which instances or launch templates use an AMI
+- RHEL errata patching and patched AMI builds (request #98)
+
+Anything on this list, or anything beyond the purpose above, needs a new
+spec. Do not add it here, and do not add permissions or secrets the
+settings above do not name.
+
+## Finishing the draft
+
+1. Replace the `run` stub in `extensions/models/ami_lineage.ts` with the
+   real behaviour. Keep the argument names: the workflow and the run form
+   depend on them.
+2. Give `ResultSchema.items` the shape of the output above, and add tests for
+   the behaviour to `extensions/models/ami_lineage_test.ts`. Leave the
+   generated tests as they are: they stub `run`, so they keep passing. Tests
+   of the behaviour call `run` directly with working settings.
+3. If the tests need permissions (`--allow-read`, `--allow-net`, …), add the
+   same flags to the "Test it" command in `README.md` and to the test commands
+   in `.github/workflows/ci.yml`, and, if the repo has a `Makefile`, to its
+   `test` target.
+4. `deno check` and `deno test` must pass before review.
+
+A web UI is Preact rendered on the server, written with `h()` in `.ts`,
+because the swamp registry rejects `.tsx`. The Factory's viewer works this
+way.
+
+## Recipe
+
+These phrases were agreed for this app:
+
+- "trace ami ami-0123456789abcdef0 in eu-west-2": The chain from ami-0123456789abcdef0 back to its base image, each with ID, name, owner account, region, creation date and state, and why the chain stops.
+- "trace ami ami-0fedcba9876543210 in us-east-1": The same chain for ami-0fedcba9876543210 starting in us-east-1, following parents into other regions or accounts where they can be read.
+
+No recipe was drafted, so they don't reach it yet. The recipe's piece "ami" is a word, and the example phrases can't show which word it is, so the pattern has to be written by hand.
+
+If the app can answer them with one method after all, write
+`workflows/workflow-ami-lineage-recipe.yaml` by hand, list it in `manifest.yaml` and
+label the manifest `puddlerouter-recipe`. Readiness then checks it.
+
+<!-- END puddleworks-factory app section -->

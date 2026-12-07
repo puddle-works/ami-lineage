@@ -1,0 +1,23 @@
+{
+  "apiVersion": "puddleworks.dev/app-definition/v1",
+  "kind": "AppDefinition",
+  "extension": "@puddleworks/ami-lineage",
+  "workflow": "@puddleworks/ami-lineage",
+  "settings": [
+    {
+      "name": "accessKeyId",
+      "description": "AWS access key ID with read-only EC2 describe permissions, read with vault.get(...)",
+      "sensitive": true
+    },
+    {
+      "name": "secretAccessKey",
+      "description": "AWS secret access key for that key ID, read with vault.get(...)",
+      "sensitive": true
+    },
+    {
+      "name": "sessionToken",
+      "description": "AWS session token, for temporary credentials, read with vault.get(...)",
+      "sensitive": true
+    }
+  ]
+}
