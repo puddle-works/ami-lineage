@@ -1,0 +1,87 @@
+{
+  "apiVersion": "puddleworks.dev/app-spec/v1",
+  "kind": "AppSpec",
+  "name": "ami-lineage",
+  "title": "Trace the source AMI chain back to its base image",
+  "specification": {
+    "purpose": "For one AMI in one region, list its parent images back to the base image, child first, and say where and why the chain stops.",
+    "inputs": [
+      {
+        "name": "ami",
+        "type": "string",
+        "description": "The AMI ID to start from, such as ami-0123456789abcdef0",
+        "required": true
+      },
+      {
+        "name": "region",
+        "type": "string",
+        "description": "The AWS region the starting AMI is in, such as eu-west-2",
+        "required": true
+      },
+      {
+        "name": "parentTagKeys",
+        "type": "string",
+        "description": "Comma-separated tag keys whose value names a parent AMI ID, for AMIs baked from an instance",
+        "required": false,
+        "default": "source_ami"
+      }
+    ],
+    "output": "The chain, child first: for each image its ID, name, owner account, region, creation date and state; then where the chain stops and why: no parent recorded (the base image), deregistered, access denied, a loop at a repeated image, or, when AWS cannot tell which, not visible to these credentials (deregistered, or in another account they cannot read). When the starting AMI cannot be found: \"That AMI was not found or is not visible to these credentials.\"",
+    "outOfScope": [
+      "Building, copying, tagging or deregistering any AMI",
+      "Writing parent tags into images that lack them",
+      "Finding which instances or launch templates use an AMI",
+      "RHEL errata patching and patched AMI builds (request #98)"
+    ],
+    "settings": [
+      {
+        "name": "accessKeyId",
+        "description": "AWS access key ID with read-only EC2 describe permissions, read with vault.get(...)",
+        "sensitive": true
+      },
+      {
+        "name": "secretAccessKey",
+        "description": "AWS secret access key for that key ID, read with vault.get(...)",
+        "sensitive": true
+      },
+      {
+        "name": "sessionToken",
+        "description": "AWS session token, for temporary credentials, read with vault.get(...)",
+        "sensitive": true
+      }
+    ],
+    "recipe": {
+      "examples": [
+        {
+          "phrase": "trace ami ami-0123456789abcdef0 in eu-west-2",
+          "answer": "The chain from ami-0123456789abcdef0 back to its base image, each with ID, name, owner account, region, creation date and state, and why the chain stops."
+        },
+        {
+          "phrase": "trace ami ami-0fedcba9876543210 in us-east-1",
+          "answer": "The same chain for ami-0fedcba9876543210 starting in us-east-1, following parents into other regions or accounts where they can be read."
+        }
+      ],
+      "pieces": [
+        {
+          "name": "ami",
+          "shape": "word"
+        },
+        {
+          "name": "region",
+          "shape": "word"
+        }
+      ],
+      "whenEmpty": "That AMI was not found or is not visible to these credentials."
+    },
+    "recordedBy": "Mark Ellens",
+    "recordedAt": "2026-12-07T13:59:56.492Z"
+  },
+  "delivery": {
+    "method": "packaged_script"
+  },
+  "source": {
+    "url": "http://127.0.0.1:3002/requests/12be18ef-2562-4d61-afeb-0c30ed7be411",
+    "version": 3,
+    "specHash": "4c2a39085776cbf633b2a2902a18c1d46d6c790ebe2cec1492290f681d701389"
+  }
+}

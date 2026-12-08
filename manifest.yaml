@@ -1,12 +1,19 @@
 manifestVersion: 1
-name: "@puddleworks/puddle-template"
-version: "2026.10.26.1"
-description: "Placeholder extension from the puddle template. Replaced by the puddle's own."
+name: "@puddleworks/ami-lineage"
+version: "2026.12.07.1"
+description: "For one AMI in one region, list its parent images back to the base image, child first, and say where and why the chain stops."
+repository: "https://github.com/puddle-works/ami-lineage"
+license: MIT
 visibility: private
 additionalFiles:
   - README.md
   - LICENSE
+  - ami-lineage.app-definition.json
 models:
-  - example.ts
+  - ami_lineage.ts
 workflows:
-  - workflow-example.yaml
+  - workflow-ami-lineage.yaml
+  - workflow-ami-lineage-recipe.yaml
+labels:
+  - puddlerouter-recipe
+  - effects-read

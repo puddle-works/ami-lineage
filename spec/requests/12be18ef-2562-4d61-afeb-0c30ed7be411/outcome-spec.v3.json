@@ -1,0 +1,118 @@
+{
+  "format": "puddleworks.dev/outcome-spec/v1",
+  "request": {
+    "id": "12be18ef-2562-4d61-afeb-0c30ed7be411",
+    "title": "Trace the source AMI chain back to its base image",
+    "initialDescription": "Given an AMI ID, I need to know where it came from: its parent AMI, that AMI's parent, and so on back to the original base image (e.g. the vendor Amazon Linux/Ubuntu image). Today that means digging through the console or CLI one image at a time. AWS only records SourceImageId for copied AMIs; AMIs baked from an instance (Packer and similar) carry no parent link unless the build tooling writes it into tags, so the chain has to be reconstructed from both sources. The output should be the ordered chain with each image's ID, name, owner account, region, creation date and state, and should say clearly where the chain stops and why (deregistered, cross-account access denied, no parent recorded). Should build on the existing @swamp/aws/ec2 extension and be usable by the team from the hosted hub.\n\nConstraints:\n- Read-only AWS access only (ec2:DescribeImages and related describe calls)\n- AWS credentials come from a swamp vault, never hardcoded\n- Must handle parents in other accounts or regions and deregistered images gracefully",
+    "currentProcess": "Look up the AMI in the EC2 console or with aws ec2 describe-images, read SourceImageId or the build tags to find the parent, switch region or account if needed, and repeat until reaching the base image. About 10 minutes each time, done daily.",
+    "url": "http://127.0.0.1:3002/requests/12be18ef-2562-4d61-afeb-0c30ed7be411"
+  },
+  "specification": {
+    "version": 3,
+    "problemStatement": "Given an AMI ID, I trace where it came from by hand: I look it up in the EC2 console or with aws ec2 describe-images, read SourceImageId or the build tags to find its parent, switch region or account when needed, and repeat until I reach the vendor base image. It takes about 10 minutes and I do it daily.",
+    "desiredOutcome": "A swamp behavior, @puddleworks/ami-lineage, that for one AMI returns the ordered chain of parent images back to the base image, each with its ID, name, owner account, region, creation date and state, and says where and why the chain stops. A recipe answers \"trace ami ami-0123456789abcdef0 in eu-west-2\" without calling a model.",
+    "scope": {
+      "in": [
+        "One AMI ID and its region as the starting point",
+        "Following SourceImageId for copied AMIs, and a parent AMI ID recorded in build tags (tag keys given as an input, defaulting to source_ami) for AMIs baked from an instance",
+        "Parents in other regions or other accounts, looked up with read-only describe calls",
+        "Each image's ID, name, owner account, region, creation date and state, child first",
+        "Where the chain stops and why: no parent recorded, deregistered, access denied, a loop, or not visible to these credentials when AWS cannot tell deregistered from another account"
+      ],
+      "out": [
+        "Building, copying, tagging or deregistering any AMI",
+        "Writing parent tags into images that lack them",
+        "Finding which instances or launch templates use an AMI",
+        "RHEL errata patching and patched AMI builds (request #98)"
+      ]
+    },
+    "constraints": [
+      "Read-only AWS access only: ec2:DescribeImages and related describe calls",
+      "AWS credentials come from a swamp vault, are never hardcoded and their values are never recorded",
+      "Answered without calling any model",
+      "It changes nothing but its own swamp data"
+    ],
+    "assumptions": [
+      "Build tooling that bakes AMIs (Packer and similar) writes the parent AMI ID into a tag when it records one at all",
+      "Publishing under @puddleworks makes it installable by the team from the hosted hub"
+    ],
+    "acceptanceCriteria": [
+      {
+        "id": "AC1",
+        "text": "Asked \"trace ami ami-0123456789abcdef0 in eu-west-2\", it answers the chain from that AMI back to its base image, each step with ID, name, owner account, region, creation date and state"
+      },
+      {
+        "id": "AC2",
+        "text": "Asked \"trace ami ami-0fedcba9876543210 in us-east-1\", a copied AMI's parent is taken from SourceImageId even when it is in another region"
+      },
+      {
+        "id": "AC3",
+        "text": "A baked AMI whose tags name a parent continues the chain through that parent"
+      },
+      {
+        "id": "AC4",
+        "text": "When a parent cannot be followed, the chain stops there and the answer says why: deregistered when AWS still shows the image as deregistered; access denied when AWS refuses the call; no parent recorded; or, when AWS cannot tell which, not visible to these credentials (deregistered, or in another account they cannot read)"
+      },
+      {
+        "id": "AC5",
+        "text": "When the starting AMI cannot be found, the answer is \"That AMI was not found or is not visible to these credentials.\""
+      },
+      {
+        "id": "AC6",
+        "text": "A loop in parent links stops the chain at the repeated image instead of running forever"
+      },
+      {
+        "id": "AC7",
+        "text": "No AWS call other than describe calls is made, and no credential value appears in output or swamp data"
+      }
+    ],
+    "recipe": {
+      "examples": [
+        {
+          "phrase": "trace ami ami-0123456789abcdef0 in eu-west-2",
+          "answer": "The chain from ami-0123456789abcdef0 back to its base image, each with ID, name, owner account, region, creation date and state, and why the chain stops."
+        },
+        {
+          "phrase": "trace ami ami-0fedcba9876543210 in us-east-1",
+          "answer": "The same chain for ami-0fedcba9876543210 starting in us-east-1, following parents into other regions or accounts where they can be read."
+        }
+      ],
+      "pieces": [
+        {
+          "name": "ami",
+          "shape": "word"
+        },
+        {
+          "name": "region",
+          "shape": "word"
+        }
+      ],
+      "whenEmpty": "That AMI was not found or is not visible to these credentials.",
+      "candidateExtensions": [
+        "@swamp/aws/ec2"
+      ]
+    },
+    "effects": {
+      "kind": "read",
+      "changes": []
+    },
+    "changeSummary": "DescribeImages answers InvalidAMIID.NotFound both for a deregistered image and for another account's unshared one, so AC4 now says what the answer gives when AWS cannot tell which."
+  },
+  "agreement": {
+    "agreedBy": {
+      "name": "Mark Ellens",
+      "email": ""
+    },
+    "agreedAt": "2026-12-07T13:59:56.492Z",
+    "specHash": "4c2a39085776cbf633b2a2902a18c1d46d6c790ebe2cec1492290f681d701389"
+  },
+  "participants": [
+    {
+      "role": "outcome_owner",
+      "name": "Mark Ellens",
+      "email": ""
+    }
+  ],
+  "openQuestions": [],
+  "exportedAt": "2026-12-07T13:59:57.464Z"
+}
