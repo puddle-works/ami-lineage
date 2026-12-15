@@ -78,3 +78,7 @@ canned EC2 responses.
 CI (`.github/workflows/ci.yml`) runs the tests and a publish dry run. The
 dry run needs two repository secrets, `SWAMP_API_KEY` and
 `SWAMP_SIGNIN_TOKEN`: `swamp auth token create` prints both.
+
+## Decisions
+
+Design decisions are recorded in [`docs/adr/`](docs/adr/).
