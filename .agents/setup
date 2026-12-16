@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# Prepares an Amp orb for this repo: the swamp CLI, Deno for the tests, and
+# the tests' cached dependencies. Safe to run more than once. It signs in to
+# nothing: swamp commands other than help and version need SWAMP_API_KEY and
+# SWAMP_SIGNIN_TOKEN at run time.
+#
+# Both tools are fetched as release archives and checked against their
+# published SHA-256 instead of running a downloaded install script.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# The full release name of swampVersion in .swamp.yaml: the short form has
+# no release pointer, so bump both together.
+SWAMP_VERSION=20261207.104145.0-sha.21c3e257
+DENO_VERSION=2.9.7 # the version .github/workflows/ci.yml pins
+BIN="$HOME/.local/bin" # on the orb's login PATH
+mkdir -p "$BIN"
+
+step() { printf '\n== %s\n' "$*"; }
+timed() {
+  local start=$SECONDS
+  "$@"
+  printf '   (%ss)\n' "$((SECONDS - start))"
+}
+
+# fetch URL DEST: download URL to DEST and check it against URL.sha256*,
+# whose first field is the hex digest.
+fetch_verified() {
+  local url="$1" dest="$2" sum_url="$3" expected
+  curl -fsSL --compressed --proto '=https' -o "$dest" "$url"
+  expected="$(curl -fsSL --compressed --proto '=https' "$sum_url" | awk '{print $1; exit}')"
+  echo "$expected  $dest" | sha256sum -c --quiet -
+}
+
+install_swamp() {
+  if [[ "$("$BIN/swamp" --version 2>/dev/null)" == "swamp $SWAMP_VERSION" ]]; then
+    echo "   swamp $SWAMP_VERSION already installed"
+    return
+  fi
+  local tmp url
+  tmp="$(mktemp -d)"
+  url="https://artifacts.swamp-club.com/swamp/$SWAMP_VERSION/binary/linux/x86_64/swamp-$SWAMP_VERSION-binary-linux-x86_64.tar.gz"
+  fetch_verified "$url" "$tmp/swamp.tar.gz" "$url.sha256"
+  [[ "$(tar -tzf "$tmp/swamp.tar.gz")" == swamp ]] || { echo "unexpected swamp archive" >&2; exit 1; }
+  tar -xzf "$tmp/swamp.tar.gz" -C "$tmp"
+  install -m 0755 "$tmp/swamp" "$BIN/swamp"
+  rm -rf -- "$tmp"
+  "$BIN/swamp" --version
+}
+
+install_deno() {
+  if [[ "$("$BIN/deno" --version 2>/dev/null | head -1)" == "deno $DENO_VERSION "* ]]; then
+    echo "   deno $DENO_VERSION already installed"
+    return
+  fi
+  local tmp url
+  tmp="$(mktemp -d)"
+  url="https://dl.deno.land/release/v$DENO_VERSION/deno-x86_64-unknown-linux-gnu.zip"
+  fetch_verified "$url" "$tmp/deno.zip" "$url.sha256sum"
+  unzip -oq "$tmp/deno.zip" -d "$tmp"
+  install -m 0755 "$tmp/deno" "$BIN/deno"
+  rm -rf -- "$tmp"
+  "$BIN/deno" --version | head -1
+}
+
+step "swamp $SWAMP_VERSION"
+timed install_swamp
+
+step "Deno $DENO_VERSION"
+timed install_deno
+
+# The tests CI runs; caching them here keeps the first test run offline.
+step "Cache the test dependencies"
+timed "$BIN/deno" cache extensions/models/*.ts .claude/*.ts
+
+# The documented test command asks swamp for its Deno, which needs a
+# swamp-club credential, so say how to run the tests without one.
+step "Orb notes for agents"
+notes="$HOME/.config/amp/AGENTS.md"
+marker="# ami-lineage orb notes"
+mkdir -p "$(dirname "$notes")"
+if ! grep -Fqx "$marker" "$notes" 2>/dev/null; then
+  cat >>"$notes" <<'EOF'
+
+# ami-lineage orb notes
+
+- `.agents/setup` installs swamp and Deno 2.9.7 in `~/.local/bin`.
+- Run the tests as CI does: `deno test --allow-read --allow-env --allow-sys
+  extensions/models/` and `deno test --allow-read --allow-run .claude/`. The
+  `swamp doctor extensions` form in README.md and `make test` need a
+  swamp-club credential, like every swamp command except help and version.
+- swamp runs here only when the project sets `SWAMP_API_KEY` and
+  `SWAMP_SIGNIN_TOKEN`. Without them it stops with `auth_gate_blocked`.
+EOF
+fi
+echo "   $notes"
