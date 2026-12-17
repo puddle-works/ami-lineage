@@ -1,0 +1,82 @@
+{
+  "extension": "@puddleworks/ami-lineage",
+  "version": "2026.12.16.1",
+  "reviewedAt": "2026-12-17T16:30:00Z",
+  "dimensions": [
+    {
+      "id": "credentials-secrets",
+      "verdict": "pass",
+      "note": "Round 3, HEAD 6cf3d92. GlobalArgsSchema (ami_lineage.ts:27-43) is byte-identical to origin/main: all three settings carry .meta({sensitive:true}) and the README tells builders to fill them with vault.get. aws.client (ami_lineage.ts:179-192) passes an explicit static credentials object, so the SDK never falls back to env/instance credentials. Every error run throws is rebuilt from the AWS code (awsErrorCode, ami_lineage.ts:160-171, which accepts only a [A-Za-z0-9.] code) plus the region, so the raw AWS message and the request signature are never surfaced (ami_lineage.ts:350-355). Read-only scope: the only command is DescribeImagesCommand. The diff since 2026.12.07.1 touches none of this. Tests AC7/F6 and CR2 assert no credential value reaches the result or the logs."
+    },
+    {
+      "id": "logging-quality",
+      "verdict": "pass",
+      "note": "The method logs at info on entry ('Tracing {ami} in {region}', ami_lineage.ts:470) and on completion ('Answered with {images} image(s); the chain stops: {stop}', ami_lineage.ts:478-484), with structured placeholders and no settings. The CR2 test covers this. Nit, not a defect: the entry log runs before run() validates ami/region, so a malformed value is logged uncut (run truncates to 40 chars in its errors). The value is the caller's own input and not a secret."
+    },
+    {
+      "id": "error-handling",
+      "verdict": "pass",
+      "note": "Inputs are validated before any client or call (ami_lineage.ts:310-323). behaviour.run throws before writeResource, so a failure writes nothing (ami_lineage.ts:474-476). lookup's try/catch only wraps the one SDK call and classifies every code: NotFound/Unavailable becomes not-visible. Bad credentials, or a refusal on the starting AMI, throw an actionable 'These credentials can't describe images in <region>: <code>' error. A refusal mid-chain becomes access-denied, and anything else throws 'DescribeImages failed in <region>: <code>' (ami_lineage.ts:346-357). Nothing is swallowed. Accepted design: a transient failure mid-chain (RequestLimitExceeded after the SDK retry, or a network error) fails the whole run rather than returning a partial chain. That is honest because the spec's stop reasons have no 'transient' case. Unchanged from origin/main apart from the version and upgrades lines."
+    },
+    {
+      "id": "testing-completeness",
+      "verdict": "pass",
+      "note": "This round I observed: deno check extensions/models/ami_lineage.ts exits 0, and deno lint extensions/models/ checks 3 files with no findings. deno test --allow-read --allow-env --allow-sys extensions/models/ shows 49 passed, 0 failed (48 in ami_lineage_test.ts, 1 in workflows_test.ts). deno test --allow-read --allow-run .claude/ shows 2 passed, 0 failed. The tests cover success and every stop reason, real-SDK canned XML responses (F1), credential non-leak, client destroy on both return and throw, and recipe wiring. Low follow-up: no test asserts model.upgrades.at(-1).toVersion === model.version, so a future bump that forgets the upgrade entry would pass the tests. A 3-line test would catch it. This does not block a no-op bump that is correct today."
+    },
+    {
+      "id": "idempotency-resilience",
+      "verdict": "pass",
+      "note": "There are no create or delete methods. run is read-only (DescribeImages only), so re-running it is safe and just writes a new version of the 'result' instance. On interruption, no cloud state is created, and nothing is written until the walk completes (ami_lineage.ts:474-476). The finally block closes clients on every path (ami_lineage.ts:423-426). Cycles are bounded by the region/imageId seen-set (ami_lineage.ts:365-404). There is no hop cap, but every hop is a distinct real image, and the workflow's maxWallClock (30m in workflow-ami-lineage.yaml:8, 3m in the recipe at :52) bounds a pathological chain."
+    },
+    {
+      "id": "api-contracts",
+      "verdict": "pass",
+      "note": "There is one call: DescribeImages with ImageIds:[id], IncludeDeprecated and IncludeDisabled (ami_lineage.ts:198-205). One ID needs no pagination. The response is read defensively (out.Images?.[0] ?? null, with every field ?? '' in imageItem at ami_lineage.ts:226-230). The SDK is pinned at npm:@aws-sdk/client-ec2@3.1185.0 (ami_lineage.ts:24), and deno check confirms IncludeDisabled exists in that version. The SDK's standard retry with backoff handles throttling within maxAttempts 2, with 3 s connect and request timeouts (ami_lineage.ts:189-190). SourceImageRegion is honoured for copied AMIs, and tag parents are looked up in the child's region, as the README documents."
+    },
+    {
+      "id": "resource-management",
+      "verdict": "pass",
+      "note": "There is one EC2Client per region, created lazily (ami_lineage.ts:328-336) and destroyed in finally on return and throw (ami_lineage.ts:423-426). The CR1 test covers both paths. No files, temp dirs or cloud resources are created."
+    },
+    {
+      "id": "published-surface-hygiene",
+      "verdict": "pass",
+      "note": "I grepped all six manifest files (ami_lineage.ts, both workflows, README.md, LICENSE, ami-lineage.app-definition.json) for loopback, IPv4, .internal/.local/.corp, 12-digit account IDs and URLs. None remain apart from the four github.com/puddle-works/ami-lineage URLs (manifest.yaml:5, README.md:20, README.md:84, workflow-ami-lineage-recipe.yaml:8). Test fixtures use only AWS documentation placeholder accounts (123456789012, 111122223333). curl results today: the repo returns 200 and README.md:20's blob/main/CLAUDE.md returns 200. The new source.url at workflow-ami-lineage-recipe.yaml:8 (blob/main/spec/requests/12be18ef-.../outcome-spec.v3.json) also returns 200, because spec/ already exists on origin/main (e60707e) and the raw file's sha256 b5e78a85... equals the branch copy. So this link resolves today, not only after merge. README.md:84 (tree/main/docs/adr) returns 404 today: docs/adr/0001 exists only on this branch (PR #2) and resolves once it merges. I judge it not an issue: the ADR says it becomes accepted when this branch is approved, the registry repository field already points at main, and the link heals on merge without a republish. The condition is to merge PR #2 before or together with the publish; publishing from an unmerged branch would leave a 404 on the public README until the merge. Context, not published: the spec the source.url points to still names its origin as http://127.0.0.1:3002/requests/12be18ef-... (outcome-spec.v3.json:8, also spec/app-spec.json:83). That provenance link inside the target is a dead end for a reader, but those files are not in the manifest and the spec content itself is readable. The docs/ ADR names an internal decision (campaign O3, backlog A5) but contains no hosts or identifiers."
+    },
+    {
+      "id": "schema-strictness",
+      "verdict": "pass",
+      "note": "Every schema is a plain z.object or z.discriminatedUnion on 'kind', with no .passthrough() (ami_lineage.ts:27-115). Mechanical checks: the one writeResource('result','result',{args,items,ranAt}) at ami_lineage.ts:475-476 writes exactly ResultSchema's three fields. imageItem and stopItem populate every field of ImageItemSchema and StopItemSchema with real values: parentFrom is null only when there is no parent, and notes holds the skipped-tag notes. There is no pagination or cap, so no truncated field is needed. Unchanged from origin/main."
+    },
+    {
+      "id": "lifetime-gc",
+      "verdict": "pass",
+      "note": "The single resource spec 'result' has lifetime 'infinite' with garbageCollection 20 (ami_lineage.ts:460-461). The newest result is kept for data.latest and the recipe, and old versions are bounded. There are no file specs."
+    },
+    {
+      "id": "crud-completeness",
+      "verdict": "na",
+      "note": "This is a read-only query behavior with one 'run' method that describes images and writes a report. It manages no resource lifecycle, and the spec puts building, copying, tagging and deregistering AMIs out of scope, so create/update/delete/sync do not apply."
+    },
+    {
+      "id": "preflight-checks",
+      "verdict": "na",
+      "note": "There are no mutating methods, and the only AWS call is DescribeImages. run's input checks (AMI ID and region regexes, ami_lineage.ts:310-323) run before any client is created, which covers the cheap pre-call validation that matters here."
+    },
+    {
+      "id": "instance-names",
+      "verdict": "pass",
+      "note": "The one method writes one spec under one fixed instance name, 'result' (ami_lineage.ts:476), with one schema, so nothing collides within an execution. The recipe and the main workflow both read that same shape. Unverified, not a finding: the fixed name means two concurrent runs on one model instance write the same 'result'. The per-behavior lock serialises the writes, but I did not check whether puddlerouter reads the run's own data handle or data.latest afterwards."
+    },
+    {
+      "id": "data-access",
+      "verdict": "na",
+      "note": "run never reads stored state back: it calls only DescribeImages and writeResource, so readResource versus dataRepository does not arise. No workflow uses data.latest across models (the recipe consumes its own step's 'result')."
+    },
+    {
+      "id": "version-upgrades",
+      "verdict": "pass",
+      "note": "The model version is 2026.12.16.1 (ami_lineage.ts:445), equal to manifest.yaml:3, and the single upgrades entry has toVersion 2026.12.16.1 (ami_lineage.ts:449) with a pure identity upgradeAttributes. I checked against swamp's DefinitionUpgradeService (swamp-club/swamp src/domain/models/definition_upgrade_service.ts): an instance at typeVersion 2026.12.07.1 compares lower than 2026.12.16.1, and the entry's toVersion is greater than fromVersion, so the entry applies. Arguments come through unchanged and typeVersion is stamped 2026.12.16.1, so the instance migrates and is not stranded. GlobalArgsSchema (ami_lineage.ts:26-45) diffs as identical to origin/main, so a no-op upgrade is correct. Cosmetic: the description ('Says visibility: public in the manifest; no schema changes.') describes the manifest rather than the arguments. That is harmless. Testing-completeness covers the missing toVersion===version test."
+    }
+  ]
+}

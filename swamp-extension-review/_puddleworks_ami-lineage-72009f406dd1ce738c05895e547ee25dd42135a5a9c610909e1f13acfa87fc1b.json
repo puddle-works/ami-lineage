@@ -1,0 +1,82 @@
+{
+  "extension": "@puddleworks/ami-lineage",
+  "version": "2026.12.16.1",
+  "reviewedAt": "2026-12-17T15:19:35Z",
+  "dimensions": [
+    {
+      "id": "credentials-secrets",
+      "verdict": "pass",
+      "note": "Checked ami_lineage.ts:27-43 at ab86dfa: accessKeyId, secretAccessKey and optional sessionToken are all .meta({ sensitive: true }), read from vault per README, and passed only as static credentials to EC2Client (ami_lineage.ts:179-191). No setting reaches a log, an error or the written result (result holds args, items, ranAt only). Vault settings, not env auth, are what the spec names, so the narrower env-chain option is out of scope. The diff since origin/main touches none of this."
+    },
+    {
+      "id": "logging-quality",
+      "verdict": "pass",
+      "note": "execute logs info on entry ('Tracing {ami} in {region}', ami_lineage.ts:470) and on completion with image count and stop reason (ami_lineage.ts:478-484), with structured placeholders and no settings. Minor and unchanged: the entry log runs before run() validates ami/region and logs them uncut, where run's errors cut them to 40 characters (ami_lineage.ts:312-321)."
+    },
+    {
+      "id": "error-handling",
+      "verdict": "pass",
+      "note": "run validates ami and region before any client is built (ami_lineage.ts:310-323); every thrown error is rebuilt from the AWS code and region only (ami_lineage.ts:346-356), and execute calls writeResource only after run returns, so a failed run writes nothing. Bad credentials and a refused start throw; a refused or invisible parent becomes a stop item. try/finally (ami_lineage.ts:360-426) has no catch, so nothing is swallowed. Unchanged since origin/main."
+    },
+    {
+      "id": "testing-completeness",
+      "verdict": "pass",
+      "note": "Ran at ab86dfa: deno check extensions/models/ami_lineage.ts clean; deno lint extensions/models/ clean; deno test --allow-read --allow-env --allow-sys extensions/models/ 49 passed, 0 failed (48 in ami_lineage_test.ts, 1 in workflows_test.ts); deno test --allow-read --allow-run .claude/ 2 passed, 0 failed. Tests cover success, every stop reason, bad credentials, refused start, network error, client cleanup and logging, using a fake EC2 and real SDK clients on canned XML. No test covers the new upgrades entry, but swamp's registry rejects a chain whose last toVersion differs from version at load, so a test would duplicate that gate."
+    },
+    {
+      "id": "idempotency-resilience",
+      "verdict": "pass",
+      "note": "The only AWS call is DescribeImages (ami_lineage.ts:198-204), so there is nothing to create or delete; a rerun overwrites result/result with a fresh answer. An interruption mid-walk leaves no partial write because the single writeResource happens after the walk (ami_lineage.ts:474-476)."
+    },
+    {
+      "id": "api-contracts",
+      "verdict": "pass",
+      "note": "DescribeImages is called with one ImageId plus IncludeDeprecated and IncludeDisabled (ami_lineage.ts:199-203), so no pagination applies; the response is read defensively (Images?.[0] ?? null, every ImageRecord field optional with fallbacks in imageItem). SDK pinned to @aws-sdk/client-ec2@3.1185.0 and deno check confirms the parameters exist there; retries are the SDK's own, maxAttempts 2 with 3 s timeouts."
+    },
+    {
+      "id": "resource-management",
+      "verdict": "pass",
+      "note": "One EC2Client per region is cached in clients and every one is destroy()ed in the finally (ami_lineage.ts:423-426) on return and on throw; CR1 tests this. No temp files, no cloud resources created."
+    },
+    {
+      "id": "published-surface-hygiene",
+      "verdict": "issue",
+      "note": "Low. Now that the extension is public, the published README.md has three links that are dead for every reader: README.md:22 links the spec to http://127.0.0.1:3002/requests/... (a loopback address on the Factory host), README.md:20 links CLAUDE.md and the new README.md:84 links docs/adr/, neither of which is in manifest additionalFiles. No real account IDs, hosts or keys appear in the published files (test fixtures use 123456789012/111122223333 and the AWS docs example key, and are not published). Smallest fix: make README.md:22 plain text ('spec ami-lineage, version 3, hash ...') and point the CLAUDE.md and docs/adr/ links at https://github.com/puddle-works/ami-lineage/blob/main/...; this moves the content hash, so it can wait for the next version."
+    },
+    {
+      "id": "schema-strictness",
+      "verdict": "pass",
+      "note": "All schemas are plain z.object / z.discriminatedUnion / z.enum with no .passthrough() (ami_lineage.ts:27-115). Mechanical check: execute writes { args, items, ranAt } to result, exactly ResultSchema's three fields; imageItem and stopItem build every field of ImageItemSchema and StopItemSchema and nothing else."
+    },
+    {
+      "id": "lifetime-gc",
+      "verdict": "pass",
+      "note": "The only resource spec, result, has lifetime 'infinite' and garbageCollection 20 (ami_lineage.ts:460-461), which keeps the last 20 answers."
+    },
+    {
+      "id": "crud-completeness",
+      "verdict": "na",
+      "note": "One read-only run method that answers a question; the extension manages no resource lifecycle, so create/update/delete/sync do not apply."
+    },
+    {
+      "id": "preflight-checks",
+      "verdict": "na",
+      "note": "No mutating method (only DescribeImages is called, labelled effects-read in manifest.yaml); run itself checks the ami and region formats before any AWS call (ami_lineage.ts:310-323)."
+    },
+    {
+      "id": "instance-names",
+      "verdict": "pass",
+      "note": "The single method writes one instance, result/result, once per run (ami_lineage.ts:476); no other method or spec writes, so there is no collision."
+    },
+    {
+      "id": "data-access",
+      "verdict": "na",
+      "note": "run reads no stored state and neither workflow uses data.latest; contracts.ts has no entries."
+    },
+    {
+      "id": "version-upgrades",
+      "verdict": "pass",
+      "note": "Model version moved 2026.12.07.1 -> 2026.12.16.1 (ami_lineage.ts:445) with one upgrades entry whose toVersion 2026.12.16.1 equals the model version (ami_lineage.ts:447-454). swamp's DefinitionUpgradeService runs entries with toVersion later than the instance's typeVersion, so an instance at the published 2026.12.07.1 runs this identity upgrade and is stamped 2026.12.16.1 rather than stranded. A diff of GlobalArgsSchema (ami_lineage.ts:26-43) between origin/main and HEAD is empty, and the only lines changed in ami_lineage.ts are version and upgrades, so the no-op upgradeAttributes is correct."
+    }
+  ]
+}
