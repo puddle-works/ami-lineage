@@ -442,13 +442,18 @@ interface MethodContext {
 /** The `@puddleworks/ami-lineage` model: one `run` method that writes one result. */
 export const model = {
   type: "@puddleworks/ami-lineage",
-  version: "2026.12.16.1",
+  version: "2026.12.22.1",
   globalArguments: GlobalArgsSchema,
   upgrades: [
     {
       toVersion: "2026.12.16.1",
       description:
         "Says visibility: public in the manifest; no schema changes.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.22.1",
+      description: "Adds orb setup for contributors; no schema changes.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],
