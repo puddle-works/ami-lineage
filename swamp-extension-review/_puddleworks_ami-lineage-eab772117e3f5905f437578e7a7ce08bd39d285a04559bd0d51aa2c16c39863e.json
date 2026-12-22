@@ -1,0 +1,99 @@
+{
+  "extension": "@puddleworks/ami-lineage",
+  "version": "2026.12.22.2",
+  "reviewedAt": "2026-12-22T11:25:10Z",
+  "dimensions": [
+    {
+      "id": "credentials-secrets",
+      "verdict": "pass",
+      "note": "Delta review of cf2fb0d..1079d33 (ac05c48, 1079d33; content hash eab77211...863e, the same under swamp 20261222.022510.0-sha.113923f9 and 20261219.032850.0-sha.446dc485). Packaged changes: two README links made absolute (.agents/NOTES.md with a new plain-words sentence, and docs/adr/0002), the model version 2026.12.22.2 with an identity upgrade entry, and the manifest version. No code, workflow or LICENSE change. No code change in this delta, so the behaviour passed at 682316c5 stands; confirmed by the diff and the passing tests."
+    },
+    {
+      "id": "logging-quality",
+      "verdict": "pass",
+      "note": "Delta review of cf2fb0d..1079d33 (ac05c48, 1079d33; content hash eab77211...863e, the same under swamp 20261222.022510.0-sha.113923f9 and 20261219.032850.0-sha.446dc485). Packaged changes: two README links made absolute (.agents/NOTES.md with a new plain-words sentence, and docs/adr/0002), the model version 2026.12.22.2 with an identity upgrade entry, and the manifest version. No code, workflow or LICENSE change. No code change in this delta, so the behaviour passed at 682316c5 stands; confirmed by the diff and the passing tests."
+    },
+    {
+      "id": "error-handling",
+      "verdict": "pass",
+      "note": "Delta review of cf2fb0d..1079d33 (ac05c48, 1079d33; content hash eab77211...863e, the same under swamp 20261222.022510.0-sha.113923f9 and 20261219.032850.0-sha.446dc485). Packaged changes: two README links made absolute (.agents/NOTES.md with a new plain-words sentence, and docs/adr/0002), the model version 2026.12.22.2 with an identity upgrade entry, and the manifest version. No code, workflow or LICENSE change. No code change in this delta, so the behaviour passed at 682316c5 stands; confirmed by the diff and the passing tests."
+    },
+    {
+      "id": "testing-completeness",
+      "verdict": "pass",
+      "note": "Delta review of cf2fb0d..1079d33 (ac05c48, 1079d33; content hash eab77211...863e, the same under swamp 20261222.022510.0-sha.113923f9 and 20261219.032850.0-sha.446dc485). Packaged changes: two README links made absolute (.agents/NOTES.md with a new plain-words sentence, and docs/adr/0002), the model version 2026.12.22.2 with an identity upgrade entry, and the manifest version. No code, workflow or LICENSE change. Reviewer-run from a clean copy of 1079d33 with Deno 2.9.9: deno test --allow-read --allow-env --allow-sys extensions/models/ gave 49 passed, 0 failed; deno test --allow-read --allow-run .claude/ gave 2 passed. No AWS, emulator or credentials used."
+    },
+    {
+      "id": "idempotency-resilience",
+      "verdict": "pass",
+      "note": "Delta review of cf2fb0d..1079d33 (ac05c48, 1079d33; content hash eab77211...863e, the same under swamp 20261222.022510.0-sha.113923f9 and 20261219.032850.0-sha.446dc485). Packaged changes: two README links made absolute (.agents/NOTES.md with a new plain-words sentence, and docs/adr/0002), the model version 2026.12.22.2 with an identity upgrade entry, and the manifest version. No code, workflow or LICENSE change. No code change in this delta, so the behaviour passed at 682316c5 stands; confirmed by the diff and the passing tests."
+    },
+    {
+      "id": "api-contracts",
+      "verdict": "pass",
+      "note": "Delta review of cf2fb0d..1079d33 (ac05c48, 1079d33; content hash eab77211...863e, the same under swamp 20261222.022510.0-sha.113923f9 and 20261219.032850.0-sha.446dc485). Packaged changes: two README links made absolute (.agents/NOTES.md with a new plain-words sentence, and docs/adr/0002), the model version 2026.12.22.2 with an identity upgrade entry, and the manifest version. No code, workflow or LICENSE change. No code change in this delta, so the behaviour passed at 682316c5 stands; confirmed by the diff and the passing tests."
+    },
+    {
+      "id": "resource-management",
+      "verdict": "pass",
+      "note": "Delta review of cf2fb0d..1079d33 (ac05c48, 1079d33; content hash eab77211...863e, the same under swamp 20261222.022510.0-sha.113923f9 and 20261219.032850.0-sha.446dc485). Packaged changes: two README links made absolute (.agents/NOTES.md with a new plain-words sentence, and docs/adr/0002), the model version 2026.12.22.2 with an identity upgrade entry, and the manifest version. No code, workflow or LICENSE change. No code change in this delta, so the behaviour passed at 682316c5 stands; confirmed by the diff and the passing tests."
+    },
+    {
+      "id": "published-surface-hygiene",
+      "verdict": "pass",
+      "note": "Delta review of cf2fb0d..1079d33 (ac05c48, 1079d33; content hash eab77211...863e, the same under swamp 20261222.022510.0-sha.113923f9 and 20261219.032850.0-sha.446dc485). Packaged changes: two README links made absolute (.agents/NOTES.md with a new plain-words sentence, and docs/adr/0002), the model version 2026.12.22.2 with an identity upgrade entry, and the manifest version. No code, workflow or LICENSE change. Every link in the shipped README is now absolute: .agents/NOTES.md, CLAUDE.md, docs/adr/0002 and the docs/adr folder, all on github.com/puddle-works/ami-lineage main, each returning 200 anonymously; no relative link remains, so none points at an unshipped file (shipped: README.md, LICENSE, ami-lineage.app-definition.json). The new sentence is accurate: NOTES.md is in the repo, not in the extension, and says to run the tests with Deno because swamp commands other than help and version need a swamp-club credential. It also names the .claude/ test command and auth_gate_blocked, so 'say the same as this section' is a fair summary rather than word for word. Quality passed: 14 of 14 client points, grade B."
+    },
+    {
+      "id": "schema-strictness",
+      "verdict": "pass",
+      "note": "Delta review of cf2fb0d..1079d33 (ac05c48, 1079d33; content hash eab77211...863e, the same under swamp 20261222.022510.0-sha.113923f9 and 20261219.032850.0-sha.446dc485). Packaged changes: two README links made absolute (.agents/NOTES.md with a new plain-words sentence, and docs/adr/0002), the model version 2026.12.22.2 with an identity upgrade entry, and the manifest version. No code, workflow or LICENSE change. No code change in this delta, so the behaviour passed at 682316c5 stands; confirmed by the diff and the passing tests."
+    },
+    {
+      "id": "lifetime-gc",
+      "verdict": "pass",
+      "note": "Delta review of cf2fb0d..1079d33 (ac05c48, 1079d33; content hash eab77211...863e, the same under swamp 20261222.022510.0-sha.113923f9 and 20261219.032850.0-sha.446dc485). Packaged changes: two README links made absolute (.agents/NOTES.md with a new plain-words sentence, and docs/adr/0002), the model version 2026.12.22.2 with an identity upgrade entry, and the manifest version. No code, workflow or LICENSE change. No code change in this delta, so the behaviour passed at 682316c5 stands; confirmed by the diff and the passing tests."
+    },
+    {
+      "id": "crud-completeness",
+      "verdict": "na",
+      "note": "Delta review of cf2fb0d..1079d33 (ac05c48, 1079d33; content hash eab77211...863e, the same under swamp 20261222.022510.0-sha.113923f9 and 20261219.032850.0-sha.446dc485). Packaged changes: two README links made absolute (.agents/NOTES.md with a new plain-words sentence, and docs/adr/0002), the model version 2026.12.22.2 with an identity upgrade entry, and the manifest version. No code, workflow or LICENSE change. A read-only lookup with one run method, not a CRUD lifecycle behavior."
+    },
+    {
+      "id": "preflight-checks",
+      "verdict": "na",
+      "note": "Delta review of cf2fb0d..1079d33 (ac05c48, 1079d33; content hash eab77211...863e, the same under swamp 20261222.022510.0-sha.113923f9 and 20261219.032850.0-sha.446dc485). Packaged changes: two README links made absolute (.agents/NOTES.md with a new plain-words sentence, and docs/adr/0002), the model version 2026.12.22.2 with an identity upgrade entry, and the manifest version. No code, workflow or LICENSE change. No mutating method: run only reads EC2."
+    },
+    {
+      "id": "instance-names",
+      "verdict": "pass",
+      "note": "Delta review of cf2fb0d..1079d33 (ac05c48, 1079d33; content hash eab77211...863e, the same under swamp 20261222.022510.0-sha.113923f9 and 20261219.032850.0-sha.446dc485). Packaged changes: two README links made absolute (.agents/NOTES.md with a new plain-words sentence, and docs/adr/0002), the model version 2026.12.22.2 with an identity upgrade entry, and the manifest version. No code, workflow or LICENSE change. No code change in this delta, so the behaviour passed at 682316c5 stands; confirmed by the diff and the passing tests."
+    },
+    {
+      "id": "data-access",
+      "verdict": "na",
+      "note": "Delta review of cf2fb0d..1079d33 (ac05c48, 1079d33; content hash eab77211...863e, the same under swamp 20261222.022510.0-sha.113923f9 and 20261219.032850.0-sha.446dc485). Packaged changes: two README links made absolute (.agents/NOTES.md with a new plain-words sentence, and docs/adr/0002), the model version 2026.12.22.2 with an identity upgrade entry, and the manifest version. No code, workflow or LICENSE change. No method reads stored state back."
+    },
+    {
+      "id": "version-upgrades",
+      "verdict": "pass",
+      "note": "Delta review of cf2fb0d..1079d33 (ac05c48, 1079d33; content hash eab77211...863e, the same under swamp 20261222.022510.0-sha.113923f9 and 20261219.032850.0-sha.446dc485). Packaged changes: two README links made absolute (.agents/NOTES.md with a new plain-words sentence, and docs/adr/0002), the model version 2026.12.22.2 with an identity upgrade entry, and the manifest version. No code, workflow or LICENSE change. Version 2026.12.22.2 in the model and manifest, with an identity upgrade entry; no schema change. Nit: its description says 'Fixes a README link to a file that is not shipped', singular, but two links to unshipped files changed (.agents/NOTES.md and docs/adr/0002). Harmless; 'README links' would be exact."
+    }
+  ],
+  "reviewer": "Amp thread T-01a28dff-3c25-71bc-b9e5-635419fa5286. Independent of this change: ac05c48 and 1079d33 are by T-01a26dd1. Disclosure: this thread authored no code in ami-lineage, but it did commit the two review reports 9dc68a0 and df0b0c8 (swamp-extension-review/ only) and reviewed 3b8027c (8435655f) and dcc283c (682316c5).",
+  "target": {
+    "repository": "https://github.com/puddle-works/ami-lineage",
+    "branch": "puck/ami-lineage-readme-link",
+    "commit": "1079d33762fab3875f0e43f797a1d72bce2cef46",
+    "delta": "cf2fb0d..1079d33",
+    "contentHash": "eab772117e3f5905f437578e7a7ce08bd39d285a04559bd0d51aa2c16c39863e",
+    "swampVersions": [
+      "20261222.022510.0-sha.113923f9",
+      "20261219.032850.0-sha.446dc485"
+    ],
+    "baseline": {
+      "commit": "cf2fb0d",
+      "version": "2026.12.22.1",
+      "contentHash": "682316c565b57204b90ca7e9648c42f0621bc925ba81dce871cb6aae7e958d65"
+    }
+  }
+}
