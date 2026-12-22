@@ -1,0 +1,82 @@
+{
+  "extension": "@puddleworks/ami-lineage",
+  "version": "2026.12.22.1",
+  "reviewedAt": "2026-12-22T09:57:32Z",
+  "dimensions": [
+    {
+      "id": "credentials-secrets",
+      "verdict": "pass",
+      "note": "Independent review of 3b8027c (content hash 8435655f…3c21, swamp 20261222.022510.0-sha.113923f9) by Amp thread T-01a28dff, which wrote none of this code. accessKeyId, secretAccessKey and the optional sessionToken are global args marked sensitive and documented as vault.get values; the EC2 client receives only those, with no default credential chain. Every thrown error is rebuilt from the AWS code and region only, and the logs carry ami, region, image count and stop reason. Tests AC7/F6 and CR2 assert no credential value reaches the result, errors or logs."
+    },
+    {
+      "id": "logging-quality",
+      "verdict": "pass",
+      "note": "The run method logs at info on entry ('Tracing {ami} in {region}') and on completion (image count and stop reason), with structured placeholders and no settings."
+    },
+    {
+      "id": "error-handling",
+      "verdict": "pass",
+      "note": "The AMI ID and region are validated before any AWS call. Bad-credential codes, and refusals on the starting AMI, throw; refusals mid-chain stop as access-denied; NotFound, Unavailable or an empty answer stop as not-visible; anything else throws with only the code and region. All throws happen before writeResource, so a failed run writes nothing."
+    },
+    {
+      "id": "testing-completeness",
+      "verdict": "pass",
+      "note": "Reviewer-run with Deno 2.9.9 (CI pins 2.9.7): deno test --allow-read --allow-env --allow-sys extensions/models/ gave 49 passed, 0 failed; .claude/ gave 2 passed; deno check and deno lint were clean. Coverage spans AC1–AC7, loops and self-parents, deregistered start and parent, the refused, not-visible and credential error families, real SDK clients answering canned responses, client teardown on return and throw, the timeouts and retries, the recipe pattern, and workflow ids. Minor: deno fmt --check reports ami_lineage_test.ts as not formatted. It is unchanged since main, isn't published, and CI doesn't run fmt."
+    },
+    {
+      "id": "idempotency-resilience",
+      "verdict": "pass",
+      "note": "Read-only: the only call is DescribeImages, and a rerun writes a new version of the one result. A loop is detected by region/imageId before the next lookup, a self-parent stops after one image, and the client makes at most two attempts with 3 s connect and request timeouts. A mid-chain network error throws and writes nothing, rather than storing a partial chain as complete."
+    },
+    {
+      "id": "api-contracts",
+      "verdict": "pass",
+      "note": "DescribeImages is called with one ImageIds entry plus IncludeDeprecated and IncludeDisabled, so no pagination applies; Images[0] or null is handled. The error code is read from Code, then code, then the SDK's name, and the classification matches EC2's codes, including AccessDenied*, OptInRequired and InvalidAMIID.*. SourceImageId and SourceImageRegion are followed, and a tag parent must match the AMI-ID regex."
+    },
+    {
+      "id": "resource-management",
+      "verdict": "pass",
+      "note": "One EC2Client per region, cached for the run, and every client is destroyed in a finally block on both return and throw (test CR1). No files or other handles are opened."
+    },
+    {
+      "id": "published-surface-hygiene",
+      "verdict": "pass",
+      "note": "The published additionalFiles are README.md, LICENSE and ami-lineage.app-definition.json. They use the placeholder ami-0123456789abcdef0 and the public region eu-west-2, and contain no account ids, IPs or internal hosts. Outside the published surface: .agents/setup has two P3 points, reported to the coordinator. It pins swamp 20261207.104145.0, while CI installs unpinned stable (20261222.022510.0 here), so an orb dry run gives a different content hash from CI's. It also appends notes to $HOME/.config/amp/AGENTS.md, which is user-level guidance outside the repo, and that matters if it runs anywhere but a disposable orb."
+    },
+    {
+      "id": "schema-strictness",
+      "verdict": "pass",
+      "note": "Every schema is a plain z.object, or a discriminatedUnion of z.objects, with no passthrough, looseObject, catchall or z.any. Stop reasons are a z.enum and ranAt is z.iso.datetime."
+    },
+    {
+      "id": "lifetime-gc",
+      "verdict": "pass",
+      "note": "The single result resource sets lifetime infinite and garbageCollection 20."
+    },
+    {
+      "id": "crud-completeness",
+      "verdict": "na",
+      "note": "A read-only lookup with one run method, not a CRUD lifecycle behavior."
+    },
+    {
+      "id": "preflight-checks",
+      "verdict": "na",
+      "note": "No mutating method: run only reads EC2. Its inputs are still validated before any AWS call."
+    },
+    {
+      "id": "instance-names",
+      "verdict": "pass",
+      "note": "run writes exactly one instance, result, of the result spec."
+    },
+    {
+      "id": "data-access",
+      "verdict": "na",
+      "note": "No method reads stored state back: run computes from AWS each time and only writes."
+    },
+    {
+      "id": "version-upgrades",
+      "verdict": "pass",
+      "note": "The model version 2026.12.22.1 equals manifest.yaml, and upgrades gains a 2026.12.22.1 entry that passes attributes through unchanged, after the 2026.12.16.1 entry. That matches the diff from main: schemas unchanged, with orb setup and README only."
+    }
+  ]
+}
