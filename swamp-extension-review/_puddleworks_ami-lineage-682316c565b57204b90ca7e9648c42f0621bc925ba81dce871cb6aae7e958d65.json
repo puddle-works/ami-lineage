@@ -1,0 +1,106 @@
+{
+  "extension": "@puddleworks/ami-lineage",
+  "version": "2026.12.22.1",
+  "reviewedAt": "2026-12-22T10:17:08Z",
+  "dimensions": [
+    {
+      "id": "credentials-secrets",
+      "verdict": "pass",
+      "note": "Delta review of 9dc68a0..dcc283c (content hash 682316c5...8d65, swamp 20261222.022510.0-sha.113923f9; the same hash under 20261219.032850.0-sha.446dc485) by Amp thread T-01a28dff, which wrote none of this code (dcc283c trailer: T-01a26dd1). extensions/, manifest.yaml and workflows/ are byte-identical to 3b8027c, which this thread reviewed in full at 8435655f (report commit 9dc68a0); the hash moved only because README.md ships as an additionalFile. There is no code change, so credential handling is as passed. The delta adds no secrets: ci.yml passes SWAMP_API_KEY and SWAMP_SIGNIN_TOKEN only to the reusable publish job, whose Publish step alone sees them; .agents/NOTES.md names the variables, not values."
+    },
+    {
+      "id": "logging-quality",
+      "verdict": "pass",
+      "note": "Delta review of 9dc68a0..dcc283c (content hash 682316c5...8d65, swamp 20261222.022510.0-sha.113923f9; the same hash under 20261219.032850.0-sha.446dc485) by Amp thread T-01a28dff, which wrote none of this code (dcc283c trailer: T-01a26dd1). extensions/, manifest.yaml and workflows/ are byte-identical to 3b8027c, which this thread reviewed in full at 8435655f (report commit 9dc68a0); the hash moved only because README.md ships as an additionalFile. No change in this delta, so the behaviour passed at 8435655f stands; confirmed by the unchanged source and the passing tests."
+    },
+    {
+      "id": "error-handling",
+      "verdict": "pass",
+      "note": "Delta review of 9dc68a0..dcc283c (content hash 682316c5...8d65, swamp 20261222.022510.0-sha.113923f9; the same hash under 20261219.032850.0-sha.446dc485) by Amp thread T-01a28dff, which wrote none of this code (dcc283c trailer: T-01a26dd1). extensions/, manifest.yaml and workflows/ are byte-identical to 3b8027c, which this thread reviewed in full at 8435655f (report commit 9dc68a0); the hash moved only because README.md ships as an additionalFile. No change in this delta, so the behaviour passed at 8435655f stands; confirmed by the unchanged source and the passing tests."
+    },
+    {
+      "id": "testing-completeness",
+      "verdict": "pass",
+      "note": "Delta review of 9dc68a0..dcc283c (content hash 682316c5...8d65, swamp 20261222.022510.0-sha.113923f9; the same hash under 20261219.032850.0-sha.446dc485) by Amp thread T-01a28dff, which wrote none of this code (dcc283c trailer: T-01a26dd1). extensions/, manifest.yaml and workflows/ are byte-identical to 3b8027c, which this thread reviewed in full at 8435655f (report commit 9dc68a0); the hash moved only because README.md ships as an additionalFile. Reviewer-run under the pinned swamp 20261222.022510.0-sha.113923f9 with Deno 2.9.9 (CI pins 2.9.7): deno test --allow-read --allow-env --allow-sys extensions/models/ gave 49 passed, 0 failed; deno test --allow-read --allow-run .claude/ gave 2 passed. The dry run reproduces 682316c5...8d65."
+    },
+    {
+      "id": "idempotency-resilience",
+      "verdict": "pass",
+      "note": "Delta review of 9dc68a0..dcc283c (content hash 682316c5...8d65, swamp 20261222.022510.0-sha.113923f9; the same hash under 20261219.032850.0-sha.446dc485) by Amp thread T-01a28dff, which wrote none of this code (dcc283c trailer: T-01a26dd1). extensions/, manifest.yaml and workflows/ are byte-identical to 3b8027c, which this thread reviewed in full at 8435655f (report commit 9dc68a0); the hash moved only because README.md ships as an additionalFile. No change in this delta, so the behaviour passed at 8435655f stands; confirmed by the unchanged source and the passing tests."
+    },
+    {
+      "id": "api-contracts",
+      "verdict": "pass",
+      "note": "Delta review of 9dc68a0..dcc283c (content hash 682316c5...8d65, swamp 20261222.022510.0-sha.113923f9; the same hash under 20261219.032850.0-sha.446dc485) by Amp thread T-01a28dff, which wrote none of this code (dcc283c trailer: T-01a26dd1). extensions/, manifest.yaml and workflows/ are byte-identical to 3b8027c, which this thread reviewed in full at 8435655f (report commit 9dc68a0); the hash moved only because README.md ships as an additionalFile. No change in this delta, so the behaviour passed at 8435655f stands; confirmed by the unchanged source and the passing tests."
+    },
+    {
+      "id": "resource-management",
+      "verdict": "pass",
+      "note": "Delta review of 9dc68a0..dcc283c (content hash 682316c5...8d65, swamp 20261222.022510.0-sha.113923f9; the same hash under 20261219.032850.0-sha.446dc485) by Amp thread T-01a28dff, which wrote none of this code (dcc283c trailer: T-01a26dd1). extensions/, manifest.yaml and workflows/ are byte-identical to 3b8027c, which this thread reviewed in full at 8435655f (report commit 9dc68a0); the hash moved only because README.md ships as an additionalFile. No change in this delta, so the behaviour passed at 8435655f stands; confirmed by the unchanged source and the passing tests."
+    },
+    {
+      "id": "published-surface-hygiene",
+      "verdict": "pass",
+      "note": "Delta review of 9dc68a0..dcc283c (content hash 682316c5...8d65, swamp 20261222.022510.0-sha.113923f9; the same hash under 20261219.032850.0-sha.446dc485) by Amp thread T-01a28dff, which wrote none of this code (dcc283c trailer: T-01a26dd1). extensions/, manifest.yaml and workflows/ are byte-identical to 3b8027c, which this thread reviewed in full at 8435655f (report commit 9dc68a0); the hash moved only because README.md ships as an additionalFile. The README change names the pinned swamp release and links ADR 0002 and .agents/NOTES.md; it contains no secrets, personal paths or account details. The NOTES.md link will not resolve on the registry page because that file is not shipped (nit)."
+    },
+    {
+      "id": "schema-strictness",
+      "verdict": "pass",
+      "note": "Delta review of 9dc68a0..dcc283c (content hash 682316c5...8d65, swamp 20261222.022510.0-sha.113923f9; the same hash under 20261219.032850.0-sha.446dc485) by Amp thread T-01a28dff, which wrote none of this code (dcc283c trailer: T-01a26dd1). extensions/, manifest.yaml and workflows/ are byte-identical to 3b8027c, which this thread reviewed in full at 8435655f (report commit 9dc68a0); the hash moved only because README.md ships as an additionalFile. No change in this delta, so the behaviour passed at 8435655f stands; confirmed by the unchanged source and the passing tests."
+    },
+    {
+      "id": "lifetime-gc",
+      "verdict": "pass",
+      "note": "Delta review of 9dc68a0..dcc283c (content hash 682316c5...8d65, swamp 20261222.022510.0-sha.113923f9; the same hash under 20261219.032850.0-sha.446dc485) by Amp thread T-01a28dff, which wrote none of this code (dcc283c trailer: T-01a26dd1). extensions/, manifest.yaml and workflows/ are byte-identical to 3b8027c, which this thread reviewed in full at 8435655f (report commit 9dc68a0); the hash moved only because README.md ships as an additionalFile. No change in this delta, so the behaviour passed at 8435655f stands; confirmed by the unchanged source and the passing tests."
+    },
+    {
+      "id": "crud-completeness",
+      "verdict": "na",
+      "note": "Delta review of 9dc68a0..dcc283c (content hash 682316c5...8d65, swamp 20261222.022510.0-sha.113923f9; the same hash under 20261219.032850.0-sha.446dc485) by Amp thread T-01a28dff, which wrote none of this code (dcc283c trailer: T-01a26dd1). extensions/, manifest.yaml and workflows/ are byte-identical to 3b8027c, which this thread reviewed in full at 8435655f (report commit 9dc68a0); the hash moved only because README.md ships as an additionalFile. A read-only lookup with one run method, not a CRUD lifecycle behavior."
+    },
+    {
+      "id": "preflight-checks",
+      "verdict": "na",
+      "note": "Delta review of 9dc68a0..dcc283c (content hash 682316c5...8d65, swamp 20261222.022510.0-sha.113923f9; the same hash under 20261219.032850.0-sha.446dc485) by Amp thread T-01a28dff, which wrote none of this code (dcc283c trailer: T-01a26dd1). extensions/, manifest.yaml and workflows/ are byte-identical to 3b8027c, which this thread reviewed in full at 8435655f (report commit 9dc68a0); the hash moved only because README.md ships as an additionalFile. No mutating method: run only reads EC2; inputs are validated before any AWS call."
+    },
+    {
+      "id": "instance-names",
+      "verdict": "pass",
+      "note": "Delta review of 9dc68a0..dcc283c (content hash 682316c5...8d65, swamp 20261222.022510.0-sha.113923f9; the same hash under 20261219.032850.0-sha.446dc485) by Amp thread T-01a28dff, which wrote none of this code (dcc283c trailer: T-01a26dd1). extensions/, manifest.yaml and workflows/ are byte-identical to 3b8027c, which this thread reviewed in full at 8435655f (report commit 9dc68a0); the hash moved only because README.md ships as an additionalFile. No change in this delta, so the behaviour passed at 8435655f stands; confirmed by the unchanged source and the passing tests."
+    },
+    {
+      "id": "data-access",
+      "verdict": "na",
+      "note": "Delta review of 9dc68a0..dcc283c (content hash 682316c5...8d65, swamp 20261222.022510.0-sha.113923f9; the same hash under 20261219.032850.0-sha.446dc485) by Amp thread T-01a28dff, which wrote none of this code (dcc283c trailer: T-01a26dd1). extensions/, manifest.yaml and workflows/ are byte-identical to 3b8027c, which this thread reviewed in full at 8435655f (report commit 9dc68a0); the hash moved only because README.md ships as an additionalFile. No method reads stored state back."
+    },
+    {
+      "id": "version-upgrades",
+      "verdict": "pass",
+      "note": "Delta review of 9dc68a0..dcc283c (content hash 682316c5...8d65, swamp 20261222.022510.0-sha.113923f9; the same hash under 20261219.032850.0-sha.446dc485) by Amp thread T-01a28dff, which wrote none of this code (dcc283c trailer: T-01a26dd1). extensions/, manifest.yaml and workflows/ are byte-identical to 3b8027c, which this thread reviewed in full at 8435655f (report commit 9dc68a0); the hash moved only because README.md ships as an additionalFile. No change in this delta, so the behaviour passed at 8435655f stands; confirmed by the unchanged source and the passing tests."
+    }
+  ],
+  "reviewer": "Amp thread T-01a28dff-3c25-71bc-b9e5-635419fa5286 (independent; not an author of ami-lineage)",
+  "target": {
+    "repository": "https://github.com/puddle-works/ami-lineage",
+    "branch": "puck/orb-setup",
+    "commit": "dcc283c7678737613b7d5b7354ead570f5c95fc7",
+    "delta": "9dc68a0..dcc283c",
+    "contentHash": "682316c565b57204b90ca7e9648c42f0621bc925ba81dce871cb6aae7e958d65",
+    "swampVersions": [
+      "20261222.022510.0-sha.113923f9",
+      "20261219.032850.0-sha.446dc485"
+    ],
+    "previousReview": {
+      "commit": "3b8027c",
+      "contentHash": "8435655f6760b7da1c462334abc3fd69291424ce661ca32458a4657f90983c21",
+      "reportCommit": "9dc68a08acfe7953ebef3afde61ea6df8bc9dab6"
+    }
+  },
+  "outsidePackage": {
+    "note": "Repo tooling that is not in the published package, graded outside the 15 dimensions as in the 8435655f review.",
+    "earlierP3s": "Both fixed. (1) CI now runs the same swamp as the orb: ci.yml calls publish.yml at untagged puddle-tooling commit b805d2c (on origin/main; no tag contains it), with tooling-ref the same SHA, swamp-version v20261222.022510.0-sha.113923f9 and swamp-sha256 d278ca1f...ace90. d278ca1f matches that release's checksums.txt line for swamp-linux-x86_64 and the binary this reviewer verified earlier. install_swamp.sh at b805d2c validates the tag and hash format, downloads to a temp file, checks the SHA-256 before installing or running, and pipes nothing into a shell. accepted-warnings is empty, and publish.sh then fails on every warning except versionDrift, so nothing is hidden. (2) .agents/setup no longer writes under ~/.config/amp; outside the repo it writes only ~/.local/bin/swamp, ~/.local/bin/deno, a mktemp dir it removes, and Deno's cache.",
+    "newP3": "P3, orb setup only: .agents/setup checks the swamp tarball and the Deno zip against .sha256 files fetched from the same hosts at run time, not against digests stored in the repo, so a compromised host could serve both; CI pins the digest, the orb does not. ADR 0002 Consequences says moving swamp means changing 'both checksums in .github/workflows/ci.yml and .agents/setup', but .agents/setup holds no checksum. Nothing checks that ci.yml, .agents/setup and .swamp.yaml name the same release; it is a manual bump-together rule. Suggested fix: pin the tarball digest (a0a8559b...2c92 for this release) and the Deno zip digest in .agents/setup, or correct the ADR.",
+    "nits": "README links .agents/NOTES.md, which is not in the package, so that link will not resolve on the registry page. Orbs set up by the old script keep the notes it appended to ~/.config/amp/AGENTS.md; harmless, since orbs are disposable.",
+    "adr": "ADR 0002 has Status, Context, Decision and Consequences and states the untagged-commit pin honestly, including why: no tagged release from v0.1.0 to v0.2.3 takes a swamp version."
+  }
+}
