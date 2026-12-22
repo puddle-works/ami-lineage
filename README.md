@@ -79,7 +79,11 @@ In an Amp orb, `.agents/setup` prepares everything the tests need: it
 installs swamp 20261222.022510.0-sha.113923f9 and Deno 2.9.7 into
 `~/.local/bin`, checking each download against its published SHA-256, and
 caches the test dependencies. It runs no downloaded script and changes no
-Amp settings; its notes for agents are in [`.agents/NOTES.md`](.agents/NOTES.md).
+Amp settings. Its notes for agents, which live in the repository at
+[`.agents/NOTES.md`](https://github.com/puddle-works/ami-lineage/blob/main/.agents/NOTES.md)
+and are not part of the installed extension, say the same as this section:
+run the tests with Deno as below, because swamp commands other than help and
+version need a swamp-club credential.
 Without a swamp-club credential, run the tests with Deno directly, as CI
 does: `deno test --allow-read --allow-env --allow-sys extensions/models/`.
 
