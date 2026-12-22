@@ -90,7 +90,7 @@ does: `deno test --allow-read --allow-env --allow-sys extensions/models/`.
 CI (`.github/workflows/ci.yml`) runs the tests and a publish dry run. The
 publish dry run uses the same swamp release as the orb, pinned by version and
 checksum, through puddle-tooling's publish workflow pinned to one commit
-([ADR 0002](docs/adr/0002-pin-swamp-in-ci-and-the-orb.md)). The
+([ADR 0002](https://github.com/puddle-works/ami-lineage/blob/main/docs/adr/0002-pin-swamp-in-ci-and-the-orb.md)). The
 dry run needs two repository secrets, `SWAMP_API_KEY` and
 `SWAMP_SIGNIN_TOKEN`: `swamp auth token create` prints both.
 
