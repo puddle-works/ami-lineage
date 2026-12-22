@@ -1,0 +1,82 @@
+{
+  "extension": "@puddleworks/ami-lineage",
+  "version": "2026.12.16.1",
+  "reviewedAt": "2026-12-17T15:57:46Z",
+  "dimensions": [
+    {
+      "id": "credentials-secrets",
+      "verdict": "pass",
+      "note": "At HEAD 145cc89, accessKeyId, secretAccessKey and the optional sessionToken are all marked sensitive (ami_lineage.ts:27-43), and README.md:34-38 shows them coming from vault.get. The spec requires vault settings rather than the env credential chain. aws.client passes only those keys and no default provider chain (ami_lineage.ts:179-192). Every error is rebuilt from the AWS code and region (ami_lineage.ts:347-355), so no raw AWS message or key can leak. The app definition marks all three settings sensitive."
+    },
+    {
+      "id": "logging-quality",
+      "verdict": "pass",
+      "note": "execute logs at info on entry ({ami}, {region}) and on completion ({images}, {stop}) with structured placeholders (ami_lineage.ts:470-484). It never logs a setting. Test CR2 covers this, and it passed this round."
+    },
+    {
+      "id": "error-handling",
+      "verdict": "pass",
+      "note": "Bad AMI IDs and regions throw before any call (ami_lineage.ts:310-323). Bad credentials, a refused start, and unknown or network errors throw from lookup with the region and AWS code (ami_lineage.ts:347-355), before writeResource at :476. The try/catch covers only the single DescribeImages call. NotFound and Unavailable become not-visible, and refused parent lookups become access-denied stops, which the spec requires."
+    },
+    {
+      "id": "testing-completeness",
+      "verdict": "pass",
+      "note": "Ran this round at 145cc89: deno check extensions/models/ami_lineage.ts exited 0; deno lint extensions/models/ was clean (3 files); deno test --allow-read --allow-env --allow-sys extensions/models/ passed 49 and failed 0 (48 in ami_lineage_test.ts, 1 in workflows_test.ts); deno test --allow-read --allow-run .claude/ passed 2 and failed 0. The tests cover every stop reason, bad credentials, a refused start, network errors, client destruction on return and throw, logging, the recipe pattern and wiring, and real SDK clients on canned XML. No test covers the identity upgrade; swamp checks the upgrade chain itself."
+    },
+    {
+      "id": "idempotency-resilience",
+      "verdict": "pass",
+      "note": "run is read-only: it only calls DescribeImages and writes one result per run under a fixed instance name, so reruns are safe. The SDK makes at most 2 attempts with 3 s connect and request timeouts (ami_lineage.ts:189-190). A seen set keyed by region/id ends cycles as a loop stop (ami_lineage.ts:365-404). An interruption leaves no partial state, because the write happens after the trace finishes."
+    },
+    {
+      "id": "api-contracts",
+      "verdict": "pass",
+      "note": "Each call is a DescribeImages request for a single ImageIds entry with IncludeDeprecated and IncludeDisabled set (ami_lineage.ts:198-205), so pagination does not apply. Images[0] is read through optional chaining, and every field falls back to an empty string (ami_lineage.ts:226-230). Throttling is left to the SDK's retry with maxAttempts 2. A parent from a tag must match the AMI ID regex before it is followed (ami_lineage.ts:287)."
+    },
+    {
+      "id": "resource-management",
+      "verdict": "pass",
+      "note": "There is one EC2Client per region, and the finally block destroys every client on both return and throw paths (ami_lineage.ts:328-336, 423-426). Test CR1 covers this. No cloud resources are created."
+    },
+    {
+      "id": "published-surface-hygiene",
+      "verdict": "issue",
+      "note": "Low. The previous round's README fix is incomplete, and a private loopback URL remains in a published file. (1) workflows/workflow-ami-lineage-recipe.yaml:8 is published (manifest.yaml workflows), and its puddlerouterRecipe tag still has source.url \"http://127.0.0.1:3002/requests/12be18ef-2562-4d61-afeb-0c30ed7be411\": a factory port on localhost that is dead for every user and is now public. The same URL was in 2026.12.07.1, and the previous round did not report it. Smallest fix: point it at https://github.com/puddle-works/ami-lineage/blob/main/spec/requests/12be18ef-2562-4d61-afeb-0c30ed7be411/outcome-spec.v3.json, which returns 200; the recipe tests check only source.version (ami_lineage_test.ts:647). (2) README.md:84 links https://github.com/puddle-works/ami-lineage/tree/main/docs/adr, which returns 404 today because docs/adr exists only on this branch (git ls-tree origin/main has no docs/; the branch URL returns 200). This needs no file change: merge the branch to main before pushing. README.md:20 (blob/main/CLAUDE.md) returns 200, and README.md:22 is now plain text. The app definition, LICENSE and model source have no hostnames, IPs or account IDs."
+    },
+    {
+      "id": "schema-strictness",
+      "verdict": "pass",
+      "note": "Every schema is a plain z.object, z.enum, or z.discriminatedUnion without .passthrough() (ami_lineage.ts:27-115). The result write matches ResultSchema field for field: args, items and ranAt at :475, and imageItem and stopItem fill every field of their schemas (:237-257)."
+    },
+    {
+      "id": "lifetime-gc",
+      "verdict": "pass",
+      "note": "The only spec, result, sets lifetime \"infinite\" and garbageCollection 20 (ami_lineage.ts:460-461), which suits a read-only lookup history."
+    },
+    {
+      "id": "crud-completeness",
+      "verdict": "na",
+      "note": "This is a read-only query behavior with one run method that traces AMIs. Building, tagging or deregistering AMIs is out of scope in CLAUDE.md, so it has no CRUD lifecycle."
+    },
+    {
+      "id": "preflight-checks",
+      "verdict": "na",
+      "note": "There are no mutating methods; run only calls ec2:DescribeImages. Its input validation (ami_lineage.ts:310-323) acts as a guard before any call."
+    },
+    {
+      "id": "instance-names",
+      "verdict": "pass",
+      "note": "run makes one writeResource(\"result\", \"result\", ...) call (ami_lineage.ts:476). There is one spec and one method, so instance names cannot collide."
+    },
+    {
+      "id": "data-access",
+      "verdict": "pass",
+      "note": "No method reads stored state: no readResource and no dataRepository use. The recipe reads the written result through dataName \"result\" (workflow-ami-lineage-recipe.yaml:8), as the method writes it."
+    },
+    {
+      "id": "version-upgrades",
+      "verdict": "pass",
+      "note": "The model version is 2026.12.16.1 (ami_lineage.ts:445), and the single upgrades entry has toVersion \"2026.12.16.1\" with an identity upgradeAttributes (ami_lineage.ts:447-454). The swamp binary uses the same key and signature, and its DefinitionUpgradeService upgrades from definition.typeVersion to modelDef.version. An instance at 2026.12.07.1 therefore runs the identity step and is stamped 2026.12.16.1. git diff origin/main..HEAD for ami_lineage.ts changes only the version and upgrades lines, so GlobalArgsSchema (ami_lineage.ts:27-43) is the same as in the published version, and passing old through unchanged is correct."
+    }
+  ]
+}
