@@ -76,12 +76,17 @@ The tests make no AWS calls: a fake EC2, and real SDK clients answering
 canned EC2 responses.
 
 In an Amp orb, `.agents/setup` prepares everything the tests need: it
-installs the pinned swamp and Deno 2.9.7 into `~/.local/bin`, checking each
-download against its published SHA-256, and caches the test dependencies.
+installs swamp 20261222.022510.0-sha.113923f9 and Deno 2.9.7 into
+`~/.local/bin`, checking each download against its published SHA-256, and
+caches the test dependencies. It runs no downloaded script and changes no
+Amp settings; its notes for agents are in [`.agents/NOTES.md`](.agents/NOTES.md).
 Without a swamp-club credential, run the tests with Deno directly, as CI
 does: `deno test --allow-read --allow-env --allow-sys extensions/models/`.
 
 CI (`.github/workflows/ci.yml`) runs the tests and a publish dry run. The
+publish dry run uses the same swamp release as the orb, pinned by version and
+checksum, through puddle-tooling's publish workflow pinned to one commit
+([ADR 0002](docs/adr/0002-pin-swamp-in-ci-and-the-orb.md)). The
 dry run needs two repository secrets, `SWAMP_API_KEY` and
 `SWAMP_SIGNIN_TOKEN`: `swamp auth token create` prints both.
 
