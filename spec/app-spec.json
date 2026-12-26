@@ -73,7 +73,7 @@
       ],
       "whenEmpty": "That AMI was not found or is not visible to these credentials."
     },
-    "recordedBy": "Mark Ellens",
+    "recordedBy": "the owner",
     "recordedAt": "2026-12-07T13:59:56.492Z"
   },
   "delivery": {
